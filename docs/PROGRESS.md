@@ -48,8 +48,11 @@ Tick boxes as work is finished. Step details are in `docs/BUILD_GUIDE.md`.
 - [ ] Autoregressive replay of validation episodes
   - **Correction (2026-11-24):** the 8 test episodes below were all sac_960k and the can often vanishes, so the can numbers are not reliable; rerun with the fixed picker (DECISIONS)
   - first test (8 episodes, laptop): sharp frames but the dream drifts: fingertip 4.7 cm off at frame 10, 37.8 at 100; can 7.6 cm at 25, 25.8 at 100 (reader on real frames ~1 cm). No-augmentation ablation config ready for Kaggle. Dream-time aug_level 0.3: fingertip 27.8 cm at frame 100 (was 37.8; frozen yardstick 66.1), can 23.1 (was 25.8) but **worse than a can that never moves (19.6)**: pushing is the main problem
+  - **100-episode test (2026-12-08, all 8 recorded brains, Kaggle GPU, tracking on the laptop):** fingertip error at frame 25 / 100: v1 aug 0 19.2 / 46.3 cm, v1 aug 0.3 16.6 / 45.9, **no-aug model 14.7 / 27.2** (reader floor 2.7 / 3.8, frozen 48.6 / 59.8). Can 6.0 / 12.5, 4.6 / 12.0, **4.2 / 10.6**, all **worse than frozen (7.3 at 100)**. Can gone in all of the last 20 frames: 38 / 37 / **24** of 100 dreams (real 1). v1 stays the official model, no-aug is the stronger candidate (DECISIONS)
 - [ ] Drift chart with and without noise augmentation
-- [ ] Action-following errors at steps 10, 50, 100
+  - PSNR charts made (`outputs/dream_v1*/drift.png`): no-aug best to ~frame 60 (31.1 vs 28.4 dB at frame 10), then below frozen (23.0 vs 23.6 at 100). PSNR disagrees with the tracking, see DECISIONS
+- [x] Action-following errors at steps 10, 50, 100
+  - **100 episodes (2026-12-11):** fingertip following error at 10 / 50 / 100: v1 7.2 / 33.9 / 50.8 cm, **no-aug 5.5 / 20.9 / 27.7** (reader floor 2.8 / 3.9 / 5.3); cosine v1 0.70 / 0.22 / 0.15, no-aug 0.69 / 0.47 / 0.27
   - first test (8 episodes, laptop): fingertip following error 5.1 / 25.9 / 39.1 cm at 10 / 50 / 100; the dream reacts to changed actions in the right direction early (cosine 0.97 at frame 10), so the problem is drift, not ignored actions
 - [ ] Side-by-side GIFs
 
