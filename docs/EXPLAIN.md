@@ -323,13 +323,55 @@ In training, the 4 past frames are always **real** and perfect. When dreaming, t
 
 **A correction we made later.** Two things were wrong with that reading. All 8 test episodes came from one brain (the best one), because the script sorted its random picks and then took the first 8. And in many dreams the can has simply *vanished*: the white pixels are gone in 6 of 8 dreams by frame 100. Our ruler always gives an answer, even when there is no can to measure, so those can distances were guesses. The arm yardstick is weak too: the arm always leaves its start pose, so beating "nothing moves" is easy. (The can goes dark in 3.5% of real frames too, when the arm covers it, so we compare the dream with the real frames instead of expecting zero.) The lesson: check *which* episodes you tested on, and check that the thing you measure is still in the picture.
 
-**What we try next.** Prove whether noise augmentation (chapter 5's drift fix) is helping, by training the same model without it (an **ablation**). Then check whether the dream really obeys the actions, and try telling the model at dream time that its past pictures are a bit noisy.
+### The fair test: 100 dreams, every brain (2026-12-08)
+
+We redid it properly: 100 validation episodes, spread evenly over all 8 filmed brains, dreamed on the Kaggle GPU. We compared three settings on the *same* episodes with the *same* dice rolls:
+
+- **v1**: the model trained with noise augmentation (chapter 5's drift fix)
+- **v1 + "be careful" at dream time**: the same model, told its past pictures are a bit noisy (`aug_level` 0.3)
+- **no-aug**: the same recipe trained *without* noise augmentation. This is the **ablation**: switch one part off to see what it was worth.
+
+**The surprise: the drift fix didn't help.** Where the fingertip ends up after 100 frames:
+
+| Setting | Fingertip error | Can error | Dreams that lost the can for good |
+| --- | --- | --- | --- |
+| v1 | 46 cm | 12.5 cm | 38 of 100 |
+| v1, "be careful" | 46 cm | 12.0 cm | 37 |
+| **no-aug** | **27 cm** | **10.6 cm** | **24** |
+| *yardstick: nothing moves* | 60 cm | 7.3 cm | |
+| *the ruler's own error (real pictures)* | 4 cm | 1.8 cm | 1 |
+
+GameNGen found noise augmentation essential against drift, so we expected the opposite. With one training run each it's a strong hint, not proof. But it's a good interview story: **we tested a famous trick instead of trusting it.**
+
+**Why PSNR lied to us.** PSNR, the usual "how close is the picture" score, said the opposite: no-aug looked *worst* by frame 100. PSNR averages over every pixel, and 98% of the picture is still table. A blurry or slightly shifted arm barely moves it. The **tracking** (reading the fingertip and can off the pictures with our reader) measures what the rankings actually use. Lesson: **measure the thing you care about**, not a stand-in.
+
+**Does it obey other actions?** We gave each start picture *another brain's* actions and compared with the real simulator. At frame 100 the no-aug dream is 28 cm off and v1 is 51 cm off; a perfect dream would be at the ruler's 5 cm. Both react in the right direction at first, and no-aug keeps it up longer. But no-aug moves the arm too *little* (18 cm where the real arm moves 28).
+
+### The hard truth: the dream swallows the can
+
+The can is what we score (its final distance to the goal), and **every setting is worse at the can than simply guessing "it never moves"**. Looking frame by frame showed why. Until about frame 14 the dream matches reality: same arm swing, can in the right spot. Then the dreamed arm arrives at the can and the can **melts into the arm**: its white pixels are painted as arm and never come back. In the real recording the can stays visible and slides away.
+
+We tested one idea and it was wrong. We guessed the model forgets the can because it only remembers 4 frames, so a can hidden for 4 frames is gone. But dreams often bring the can back after longer than that. So it's not a memory problem. The model has learned how an arm *reaches* a can, but not what the can *does* when it's hit. In the real data a push moves the can about 2 mm per step, less than one pixel, so this is the subtlest thing in every picture.
+
+### Practising longer: better arm, worse can (2026-12-17)
+
+The no-aug model was still improving when its 3 hours ran out, so we trained it **9 more hours** (from step 32,000 to 131,000, resuming exactly where it stopped, optimiser memory included). Its one-step error fell from 11.7 to 9.85 brightness levels, a 16% drop, flattening towards the end.
+
+Then the same 100 dreams again:
+- **The arm got better.** Fingertip 23 cm off at frame 100 instead of 27. Given another brain's actions, the dream now moves the arm almost as far as reality (25 cm vs 28; before, only 18).
+- **The can got worse.** The dream lost the can for good in **42** of 100 dreams instead of 24. Comparing the same episodes, 26 were lost only by the longer-trained model and 8 only by the shorter one. A split that uneven by luck happens about 3 times in 1,000.
+
+**Why:** think of a student graded on a whole page who keeps polishing the big drawing (the arm) and gets more marks while the tiny detail (the can, about 8 pixels) is still wrong. Our grade, the error on all moving pixels, is mostly arm. So **practising longer with the same grade improves what the grade rewards**. To fix the can we must change what the model trains *on* (more pushing examples) or what it's graded *on* (count the can's pixels more). That's the next single change.
 
 | Piece | Real term | Where |
 | --- | --- | --- |
-| The dream | Autoregressive rollout | `eval/dream.py` |
+| The dream | Autoregressive rollout | `eval/dream.py` (Kaggle: `notebooks/step6_dream.ipynb`) |
 | How far it wanders | Drift: PSNR vs a frozen picture, and positions read by the reader | `eval/dream.py`, `eval/dream_tracking.py` |
+| All settings on one chart | Drift chart | `eval/compare_dreams.py` -> `outputs/dream_compare.png` |
+| Which brains it gets wrong | Per-brain breakdown | `eval/dream_per_brain.py` |
+| Does it obey the controls | Action-following test | `eval/action_test.py` |
 | Switching one piece off to prove it matters | Ablation | `configs/world_model_v1_noaug.yaml` |
+| Training longer, picking up where it stopped | Resuming from a checkpoint (weights + optimiser state) | `configs/world_model_v1_noaug_long.yaml` |
 
 ---
 
