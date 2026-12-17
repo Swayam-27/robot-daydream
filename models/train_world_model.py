@@ -9,6 +9,8 @@ Every eval_every steps, on FIXED validation examples (same examples and same noi
   plus a grid (context | real | predicted | error).
 Checkpoints: last.pt every checkpoint_every_minutes and at the end (resume with --resume), best.pt = lowest
 error on the moving pixels. All written fully, then renamed, so a killed session never leaves a broken file.
+Optional training.contact_weight (default 1 = plain shuffle): training examples about pushing (contact_steps in
+models/world_model_data.py) are drawn that many times more often. Validation examples are never reweighted.
 """
 import argparse
 import os
@@ -23,10 +25,10 @@ import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 import wandb  # noqa: E402
 import yaml  # noqa: E402
-from torch.utils.data import DataLoader  # noqa: E402
+from torch.utils.data import DataLoader, WeightedRandomSampler  # noqa: E402
 
 from models.world_model import WorldModel  # noqa: E402
-from models.world_model_data import NextFrameDataset, load_split  # noqa: E402
+from models.world_model_data import NextFrameDataset, contact_steps, load_split  # noqa: E402
 
 
 def forever(loader: DataLoader):
@@ -110,8 +112,16 @@ def main() -> None:
     val_ds = NextFrameDataset(*load_split(dirs, "val", args.limit))
     print(f"data: {', '.join(map(str, dirs))}\ntrain {len(train_ds):,} examples | val {len(val_ds):,} | device {device}")
     workers = 0 if os.name == "nt" else tr["num_workers"]
-    loader = DataLoader(train_ds, batch_size=batch, shuffle=True, drop_last=True, num_workers=workers,
-                        pin_memory=device == "cuda", persistent_workers=workers > 0)
+    sampler, cw = None, tr.get("contact_weight", 1.0)
+    if cw != 1.0:                                              # show pushing steps cw times more often
+        flags = contact_steps(dirs, "train", args.limit, tr["contact_can_mm"], tr["contact_near_cm"])
+        assert len(flags) == len(train_ds), "contact flags must line up with the training examples"
+        weights = torch.from_numpy(np.where(flags, cw, 1.0))
+        sampler = WeightedRandomSampler(weights, num_samples=len(train_ds), replacement=True)
+        print(f"contact steps: {flags.mean():.1%} of training examples, weight {cw} -> "
+              f"{(weights[flags].sum() / weights.sum()).item():.1%} of what the model sees")
+    loader = DataLoader(train_ds, batch_size=batch, shuffle=sampler is None, sampler=sampler, drop_last=True,
+                        num_workers=workers, pin_memory=device == "cuda", persistent_workers=workers > 0)
     val = fixed_val_batch(val_ds, tr["val_examples"])
 
     model = WorldModel(cfg).to(device)

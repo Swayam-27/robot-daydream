@@ -21,7 +21,7 @@ import torch  # noqa: E402
 import yaml  # noqa: E402
 from torch.utils.data import Dataset  # noqa: E402
 
-from envs.constants import ACTION_DIM, CONTEXT_FRAMES, EPISODE_STEPS, FRAME_SIZE  # noqa: E402
+from envs.constants import ACTION_DIM, CONTEXT_FRAMES, EPISODE_STEPS, FINGERTIP_XYZ, FRAME_SIZE, OBJECT_XYZ  # noqa: E402
 
 
 def load_episodes(data_dir: Path, split: str, limit: int | None) -> tuple[np.ndarray, np.ndarray]:
@@ -39,6 +39,23 @@ def load_split(dirs: list[Path], split: str, limit: int | None) -> tuple[np.ndar
     """The same split from several folders, joined (each folder keeps its own episode split)."""
     parts = [load_episodes(d, split, limit) for d in dirs]
     return np.concatenate([p[0] for p in parts]), np.concatenate([p[1] for p in parts])
+
+
+def contact_steps(dirs: list[Path], split: str, limit: int | None, can_mm: float, near_cm: float) -> np.ndarray:
+    """One flag per example, in the same order as NextFrameDataset (episode-major, 100 per episode): True where the
+    step is about pushing, i.e. the can moves more than can_mm during the step OR the fingertip is within near_cm of
+    the can in the target frame (the arm arriving at the can, where dreams lose it). Uses the true stored states."""
+    flags = []
+    for d in dirs:
+        index = pd.read_csv(d / "episodes.csv")
+        for f in index.loc[index["split"] == split, "file"].tolist()[:limit]:
+            with np.load(d / f) as ep:
+                s = ep["states"].astype(np.float32)
+            can, tip = s[:, OBJECT_XYZ], s[:, FINGERTIP_XYZ]
+            moved_mm = np.linalg.norm(can[1:] - can[:-1], axis=-1) * 1000
+            near = np.linalg.norm(tip[1:] - can[1:], axis=-1) * 100 < near_cm
+            flags.append((moved_mm > can_mm) | near)
+    return np.concatenate(flags)
 
 
 class NextFrameDataset(Dataset):
