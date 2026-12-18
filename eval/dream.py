@@ -10,6 +10,9 @@ frozen line has stopped moving the arm. Outputs: per-step CSV, drift chart, side
 dreams.npz (dreamed + real frames, true states) for eval/dream_tracking.py.
 With swap_actions, every episode is also dreamed from the same start with the NEXT picked episode's actions (always
 another brain, see pick_episodes): dreams_swapped.npz, for eval/action_test.py, which simulates the truth on the laptop.
+Two-view models (6 channels, DECISIONS 2026-12-18): zoom_data_dirs gives the zoomed view; both views are dreamed
+together, and saved apart: `dreamed`/`real` stay the recorded view (so every later script works unchanged; PSNR and
+the drift chart are on it), `dreamed_zoom`/`real_zoom` hold the zoomed view.
 """
 import argparse
 import time
@@ -28,16 +31,23 @@ from envs.constants import ACTION_DIM, CONTEXT_FRAMES, EPISODE_STEPS  # noqa: E4
 from models.world_model import WorldModel  # noqa: E402
 
 
-def load_val_episodes(dirs: list[Path]) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str], list[str], list[int]]:
-    """All validation episodes -> frames (N, 101, 64, 64, 3) uint8, actions (N, 100, 7), true states (N, 101, 23),
-    names 'folder/file', brain and seed of each episode."""
+def load_val_episodes(dirs: list[Path], zoom_dirs: list[Path] | None = None
+                      ) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str], list[str], list[int]]:
+    """All validation episodes -> frames (N, 101, 64, 64, C) uint8 (C = 6 with zoom_dirs: recorded view, then
+    zoomed view), actions (N, 100, 7), true states (N, 101, 23), names 'folder/file', brain and seed of each episode."""
     frames, actions, states, names, brains, seeds = [], [], [], [], [], []
-    for d in dirs:
+    zoom_dirs = zoom_dirs or [None] * len(dirs)
+    assert len(zoom_dirs) == len(dirs), "give one zoom folder per data folder, in the same order"
+    for d, z in zip(dirs, zoom_dirs):
         index = pd.read_csv(d / "episodes.csv")
         for f, brain, seed in index.loc[index["split"] == "val", ["file", "brain", "seed"]].itertuples(index=False):
             with np.load(d / f) as ep:
-                frames.append(ep["frames"]); actions.append(ep["actions"].astype(np.float32))
+                fr = ep["frames"]; actions.append(ep["actions"].astype(np.float32))
                 states.append(ep["states"].astype(np.float32))
+            if z is not None:
+                with np.load(z / f) as zz:
+                    fr = np.concatenate([fr, zz["frames_zoom"]], axis=-1)
+            frames.append(fr)
             names.append(f"{d.name}/{f}"); brains.append(brain); seeds.append(int(seed))
     return np.stack(frames), np.stack(actions), np.stack(states), names, brains, seeds
 
@@ -53,7 +63,7 @@ def pick_episodes(brains: list[str], n: int, seed: int) -> np.ndarray:
 
 @torch.no_grad()
 def dream(model: WorldModel, start: torch.Tensor, actions: torch.Tensor, steps: int, aug_level: float) -> torch.Tensor:
-    """start (B, k, 3, 64, 64) uint8 real frames 0..k-1, actions (B, 100, 7) -> all 101 frames, frames k.. dreamed."""
+    """start (B, k, C, 64, 64) uint8 real frames 0..k-1, actions (B, 100, 7) -> all 101 frames, frames k.. dreamed."""
     b, k = start.shape[:2]
     frames = list(start.unbind(1))                              # grows by one dreamed frame per step
     zero = torch.zeros(b, ACTION_DIM, device=start.device)
@@ -66,7 +76,7 @@ def dream(model: WorldModel, start: torch.Tensor, actions: torch.Tensor, steps: 
 
 
 def dream_all(model: WorldModel, real: np.ndarray, actions: np.ndarray, k: int, cfg: dict, device: str) -> np.ndarray:
-    """Dream every episode from its first k real frames, batch by batch -> (N, 101, 64, 64, 3) uint8.
+    """Dream every episode from its first k real frames, batch by batch -> (N, 101, 64, 64, C) uint8.
     The seed is set here, so every setting (and the swapped actions) starts from the same random numbers."""
     torch.manual_seed(cfg["seed"])
     out, t0 = [], time.time()
@@ -92,6 +102,7 @@ def main() -> None:
     parser.add_argument("--limit", type=int, help="dream only this many episodes (quick test)")
     parser.add_argument("--checkpoint", help="override checkpoint")
     parser.add_argument("--data-dir", action="append", help="override data_dirs (repeatable; same order: main, dagger)")
+    parser.add_argument("--zoom-data-dir", action="append", help="override zoom_data_dirs (repeatable, same order)")
     parser.add_argument("--out-dir", help="override out_dir (for a test run)")
     args = parser.parse_args()
     cfg = yaml.safe_load(open(args.config))
@@ -101,7 +112,9 @@ def main() -> None:
     ck = torch.load(args.checkpoint or cfg["checkpoint"], map_location="cpu", weights_only=False)
     assert ck["config"]["name"] == cfg["world_model"], f"config wants {cfg['world_model']}, checkpoint is {ck['config']['name']}"
     model = WorldModel(ck["config"]); model.load_state_dict(ck["model"]); model.to(device).eval()
-    frames, actions, states, names, brains, seeds = load_val_episodes([Path(d) for d in args.data_dir or cfg["data_dirs"]])
+    zoom = [Path(p) for p in (args.zoom_data_dir or cfg.get("zoom_data_dirs") or [])] or None
+    frames, actions, states, names, brains, seeds = load_val_episodes([Path(d) for d in args.data_dir or cfg["data_dirs"]], zoom)
+    assert frames.shape[-1] == model.image_channels, f"data has {frames.shape[-1]} channels, the model {model.image_channels}"
     pick = pick_episodes(brains, cfg["n_episodes"], cfg["seed"])
     pick = pick[:args.limit] if args.limit else pick
     real, acts = frames[pick], actions[pick]
@@ -109,8 +122,14 @@ def main() -> None:
     print(f"{cfg['world_model']} on {device}, step {ck['step']:,} | dreaming {len(pick)} validation episodes from {k} real frame(s), "
           f"{cfg['denoising_steps']} denoising steps, aug_level {cfg['aug_level']}")
 
-    dreamed = dream_all(model, real, acts, k, cfg, device)                     # (N, 101, 64, 64, 3)
+    dreamed = dream_all(model, real, acts, k, cfg, device)                     # (N, 101, 64, 64, C)
     assert dreamed.shape == real.shape and np.array_equal(dreamed[:, :k], real[:, :k])
+    views = {}                                                                 # two views: keep the zoomed one apart
+    if dreamed.shape[-1] == 6:
+        views = {"dreamed_zoom": dreamed[..., 3:], "real_zoom": real[..., 3:]}
+        p_zoom = psnr(views["dreamed_zoom"], views["real_zoom"])[:, k:].mean(0)
+        print("zoomed view PSNR at frame 10 / 25 / 50 / 100: " + " / ".join(f"{p_zoom[f - k]:.1f}" for f in (10, 25, 50, 100)) + " dB")
+        dreamed, real = dreamed[..., :3], real[..., :3]                        # everything below: the recorded view
 
     frozen = np.repeat(real[:, k - 1:k], real.shape[1], axis=1)                # baseline: never moves
     steps = np.arange(k, EPISODE_STEPS + 1)
@@ -131,18 +150,23 @@ def main() -> None:
     ax.legend(); ax.grid(alpha=0.3); fig.tight_layout(); fig.savefig(out / "drift.png", dpi=120)
 
     for j in range(min(cfg["gif_episodes"], len(pick))):                      # real | dream, 4x bigger
-        side = np.concatenate([real[j], np.zeros_like(real[j][:, :, :4]), dreamed[j]], axis=2)
+        panels = [real[j], dreamed[j]] + ([views["real_zoom"][j], views["dreamed_zoom"][j]] if views else [])
+        side = np.concatenate([x for p in panels for x in (p, np.zeros_like(p[:, :, :4]))][:-1], axis=2)
         imageio.mimsave(out / f"dream_{j}.gif", [np.kron(f, np.ones((4, 4, 1), dtype=np.uint8)) for f in side],
                         duration=0.05, loop=0)
     np.savez_compressed(out / "dreams.npz", dreamed=dreamed, real=real, states=states[pick], actions=acts,
                         names=np.array([names[i] for i in pick]),
-                        brains=np.array([brains[i] for i in pick]), seeds=np.array([seeds[i] for i in pick]), real_start_frames=k)   # for eval/dream_tracking.py
+                        brains=np.array([brains[i] for i in pick]), seeds=np.array([seeds[i] for i in pick]), real_start_frames=k,
+                        **views)   # for eval/dream_tracking.py
     if cfg["swap_actions"]:
         partner = np.roll(np.arange(len(pick)), -1)                            # episode i gets episode i+1's actions
         assert all(brains[pick[i]] != brains[pick[j]] for i, j in enumerate(partner)), "partner must be another brain"
-        np.savez_compressed(out / "dreams_swapped.npz", dreamed=dream_all(model, real, acts[partner], k, cfg, device),
-                            actions=acts[partner], partner=partner)
-    print(f"episodes: {', '.join(names[i] for i in pick[:cfg['gif_episodes']])} (GIFs: left real, right dream)")
+        swapped = dream_all(model, frames[pick], acts[partner], k, cfg, device)  # all channels in, as above
+        extra = {"dreamed_zoom": swapped[..., 3:]} if swapped.shape[-1] == 6 else {}
+        np.savez_compressed(out / "dreams_swapped.npz", dreamed=swapped[..., :3], actions=acts[partner],
+                            partner=partner, **extra)
+    print(f"episodes: {', '.join(names[i] for i in pick[:cfg['gif_episodes']])} "
+          f"(GIFs: real | dream{' | real zoom | dream zoom' if views else ''})")
     print(f"saved {out / 'dreams.npz'}, {out / 'drift.csv'}, {out / 'drift.png'}, {min(cfg['gif_episodes'], len(pick))} GIFs in {out}")
 
 

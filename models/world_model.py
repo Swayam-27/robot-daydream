@@ -6,7 +6,8 @@ MIT, see models/DIAMOND_LICENSE). Same EDM maths and U-Net; two changes (DECISIO
      instead of DIAMOND's nn.Embedding lookup table for discrete Atari buttons;
   2. context noise augmentation (GameNGen): in training the 4 past frames get random noise of strength
      aug in [0, aug_max], and aug is one more hint, so the model learns not to trust its context blindly.
-Frames come in as uint8 (B, 4, 3, 64, 64) / (B, 3, 64, 64) and are scaled to [-1, 1] here, and only here.
+Frames come in as uint8 (B, 4, C, 64, 64) / (B, C, 64, 64) and are scaled to [-1, 1] here, and only here.
+C = model.image_channels: 3 (one camera) or 6 (recorded view + zoomed view of the can, DECISIONS 2026-12-18).
 
 Self-test:  python -m models.world_model --config configs/world_model_v1.yaml
 """
@@ -40,7 +41,8 @@ def add_dims(x: Tensor, n: int) -> Tensor:
 class InnerModel(nn.Module):
     """The U-Net with its hints: noisy frame + 4 context frames in, a 'correction' image out."""
 
-    def __init__(self, cond_channels: int, depths: list[int], channels: list[int], attn_depths: list[int]) -> None:
+    def __init__(self, cond_channels: int, depths: list[int], channels: list[int], attn_depths: list[int],
+                 image_channels: int = 3) -> None:
         super().__init__()
         self.noise_emb = FourierFeatures(cond_channels)        # noise level sigma -> vector
         self.aug_emb = FourierFeatures(cond_channels)          # NEW: context-noise level -> vector
@@ -49,10 +51,10 @@ class InnerModel(nn.Module):
             nn.Linear(cond_channels, cond_channels))
         self.cond_proj = nn.Sequential(nn.Linear(cond_channels, cond_channels), nn.SiLU(),
                                        nn.Linear(cond_channels, cond_channels))
-        self.conv_in = Conv3x3((CONTEXT_FRAMES + 1) * 3, channels[0])     # 15 channels in
+        self.conv_in = Conv3x3((CONTEXT_FRAMES + 1) * image_channels, channels[0])   # 15 channels in (30 with 2 views)
         self.unet = UNet(cond_channels, depths, channels, attn_depths)
         self.norm_out = GroupNorm(channels[0])
-        self.conv_out = Conv3x3(channels[0], 3)
+        self.conv_out = Conv3x3(channels[0], image_channels)
         nn.init.zeros_(self.conv_out.weight)                   # start by predicting "no correction"
 
     def forward(self, noisy: Tensor, c_noise: Tensor, ctx: Tensor, act: Tensor, c_aug: Tensor) -> Tensor:
@@ -68,7 +70,8 @@ class WorldModel(nn.Module):
     def __init__(self, cfg: dict) -> None:
         super().__init__()
         m, d = cfg["model"], cfg["diffusion"]
-        self.inner = InnerModel(m["cond_channels"], m["depths"], m["channels"], m["attn_depths"])
+        self.image_channels = m.get("image_channels", 3)
+        self.inner = InnerModel(m["cond_channels"], m["depths"], m["channels"], m["attn_depths"], self.image_channels)
         self.sigma_data, self.sigma_offset = d["sigma_data"], d["sigma_offset_noise"]
         self.sigma_dist = d["sigma_distribution"]
         self.aug_max = cfg["training"]["noise_augmentation_max"]
@@ -83,19 +86,19 @@ class WorldModel(nn.Module):
         return add_dims(c_in, 4), add_dims(c_skip, 4), add_dims(c_out, 4), c_noise
 
     def inner_output(self, noisy: Tensor, sigma: Tensor, ctx: Tensor, act: Tensor, aug: Tensor) -> Tensor:
-        """Raw network output for noisy frame (B, 3, 64, 64) at sigma (B,); ctx (B, 12, 64, 64) already in [-1, 1]."""
+        """Raw network output for noisy frame (B, C, 64, 64) at sigma (B,); ctx (B, 4C, 64, 64) already in [-1, 1]."""
         c_in, _, _, c_noise = self.conditioners(sigma)
         return self.inner(noisy * c_in, c_noise, ctx / self.sigma_data, act, aug)
 
     def loss(self, ctx_u8: Tensor, act: Tensor, target_u8: Tensor) -> Tensor:
         """One training step's loss: bury the true next frame in noise, grade the network's clean-up."""
         b = len(target_u8)
-        ctx, target = to_model(ctx_u8).flatten(1, 2), to_model(target_u8)  # (B, 12, 64, 64), (B, 3, 64, 64)
+        ctx, target = to_model(ctx_u8).flatten(1, 2), to_model(target_u8)  # (B, 4C, 64, 64), (B, C, 64, 64)
         aug = torch.rand(b, device=ctx.device) * self.aug_max               # context noise strength per example
         ctx = ctx + add_dims(aug, 4) * torch.randn_like(ctx)
         s = self.sigma_dist                                                 # log-normal noise levels
         sigma = (torch.randn(b, device=ctx.device) * s["scale"] + s["loc"]).exp().clip(s["sigma_min"], s["sigma_max"])
-        offset = self.sigma_offset * torch.randn(b, 3, 1, 1, device=ctx.device)   # whole-channel shift (DIAMOND)
+        offset = self.sigma_offset * torch.randn(b, target.shape[1], 1, 1, device=ctx.device)   # whole-channel shift (DIAMOND)
         noisy = target + offset + add_dims(sigma, 4) * torch.randn_like(target)
         _, c_skip, c_out, _ = self.conditioners(sigma)
         goal = (target - c_skip * noisy) / c_out                            # the correction that gives the clean frame
@@ -111,14 +114,14 @@ class WorldModel(nn.Module):
     @torch.no_grad()
     def sample(self, ctx_u8: Tensor, act: Tensor, steps: int = 3, aug_level: float = 0.0,
                sigma_min: float = 2e-3, sigma_max: float = 5.0, rho: float = 7.0) -> Tensor:
-        """Draw frame t+1 (B, 3, 64, 64) uint8 from pure noise with `steps` Euler steps (DIAMOND's sampler)."""
+        """Draw frame t+1 (B, C, 64, 64) uint8 from pure noise with `steps` Euler steps (DIAMOND's sampler)."""
         b, dev = len(ctx_u8), ctx_u8.device
         ctx = to_model(ctx_u8).flatten(1, 2)
         aug = torch.full((b,), aug_level, device=dev)
         ramp = torch.linspace(0, 1, steps, device=dev)                     # big steps at high noise, small at low
         sigmas = (sigma_max ** (1 / rho) + ramp * (sigma_min ** (1 / rho) - sigma_max ** (1 / rho))) ** rho
         sigmas = torch.cat((sigmas, sigmas.new_zeros(1)))
-        x = torch.randn(b, 3, FRAME_SIZE, FRAME_SIZE, device=dev)   # unit noise, exactly as DIAMOND (not x sigma_max)
+        x = torch.randn(b, self.image_channels, FRAME_SIZE, FRAME_SIZE, device=dev)   # unit noise, exactly as DIAMOND (not x sigma_max)
         for sigma, nxt in zip(sigmas[:-1], sigmas[1:]):
             denoised = self.denoise(x, sigma.expand(b), ctx, act, aug)
             x = x + (x - denoised) / sigma * (nxt - sigma)               # Euler: move toward the clean guess
@@ -131,7 +134,8 @@ def self_test(cfg: dict) -> None:
     model = WorldModel(cfg)
     n_params = sum(p.numel() for p in model.parameters())
     b = 8
-    ctx = torch.randint(0, 256, (b, CONTEXT_FRAMES, 3, FRAME_SIZE, FRAME_SIZE), dtype=torch.uint8)
+    c = model.image_channels
+    ctx = torch.randint(0, 256, (b, CONTEXT_FRAMES, c, FRAME_SIZE, FRAME_SIZE), dtype=torch.uint8)
     act = (torch.rand(b, CONTEXT_FRAMES, ACTION_DIM) * 2 - 1) * ACTION_LIMIT
     target = ctx[:, -1].clone()                                            # easy task: "next frame = newest frame"
     print(f"world model: {n_params:,} parameters (U-Net {sum(p.numel() for p in model.inner.unet.parameters()):,})")
@@ -148,7 +152,7 @@ def self_test(cfg: dict) -> None:
 
     model.eval()
     out = model.sample(ctx, act, steps=cfg["sampling"]["denoising_steps"])
-    assert out.shape == (b, 3, FRAME_SIZE, FRAME_SIZE) and out.dtype == torch.uint8
+    assert out.shape == (b, c, FRAME_SIZE, FRAME_SIZE) and out.dtype == torch.uint8
     err = (out.float() - target.float()).abs().mean().item()
     print(f"sample OK: {tuple(out.shape)} {out.dtype} | mean |sample - target| {err:.1f} of 255 (random noise ~85)")
 

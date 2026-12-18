@@ -28,7 +28,7 @@ import yaml  # noqa: E402
 from torch.utils.data import DataLoader, WeightedRandomSampler  # noqa: E402
 
 from models.world_model import WorldModel  # noqa: E402
-from models.world_model_data import NextFrameDataset, contact_steps, load_split  # noqa: E402
+from models.world_model_data import NextFrameDataset, contact_steps, load_split, views_side_by_side  # noqa: E402
 
 
 def forever(loader: DataLoader):
@@ -75,7 +75,7 @@ def save_grid(val: list[torch.Tensor], pred: torch.Tensor, path: Path, n: int = 
     fig, axes = plt.subplots(len(rows), n, figsize=(1.6 * n, 1.7 * len(rows)))
     for r, (name, imgs) in enumerate(rows):
         for c in range(n):
-            ax = axes[r, c]; ax.imshow(imgs[c].permute(1, 2, 0).numpy()); ax.set_xticks([]); ax.set_yticks([])
+            ax = axes[r, c]; ax.imshow(views_side_by_side(imgs[c])); ax.set_xticks([]); ax.set_yticks([])
         axes[r, 0].set_ylabel(name, fontsize=8)
     fig.tight_layout(); fig.savefig(path, dpi=90); plt.close(fig)
 
@@ -90,6 +90,8 @@ def main() -> None:
     parser.add_argument("--config", required=True)
     parser.add_argument("--data-dir", help="override data.data_dir, e.g. the dataset under /kaggle/input")
     parser.add_argument("--extra-data-dir", action="append", help="override data.extra_data_dirs (repeatable)")
+    parser.add_argument("--zoom-data-dir", action="append",
+                        help="override data.zoom_data_dirs: zoomed view of each data folder, same order (repeatable)")
     parser.add_argument("--resume", help="last.pt from an earlier session: continue its step count and optimizer")
     parser.add_argument("--limit", type=int, help="episodes per split per folder (quick test)")
     parser.add_argument("--max-steps", type=int, help="override training.max_steps (quick test)")
@@ -108,8 +110,13 @@ def main() -> None:
 
     dirs = [Path(args.data_dir or cfg["data"]["data_dir"]),
             *map(Path, args.extra_data_dir or cfg["data"].get("extra_data_dirs", []))]
-    train_ds = NextFrameDataset(*load_split(dirs, "train", args.limit))
-    val_ds = NextFrameDataset(*load_split(dirs, "val", args.limit))
+    zoom = [Path(p) for p in (args.zoom_data_dir or cfg["data"].get("zoom_data_dirs") or [])] or None
+    train_ds = NextFrameDataset(*load_split(dirs, "train", args.limit, zoom))
+    val_ds = NextFrameDataset(*load_split(dirs, "val", args.limit, zoom))
+    channels = train_ds.frames.shape[-1]
+    assert channels == cfg["model"].get("image_channels", 3), f"data has {channels} channels, model.image_channels differs"
+    if zoom:
+        print(f"two views: {channels} channels per frame (zoom folders: {', '.join(map(str, zoom))})")
     print(f"data: {', '.join(map(str, dirs))}\ntrain {len(train_ds):,} examples | val {len(val_ds):,} | device {device}")
     workers = 0 if os.name == "nt" else tr["num_workers"]
     sampler, cw = None, tr.get("contact_weight", 1.0)

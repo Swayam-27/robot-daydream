@@ -7,6 +7,8 @@ actions (100, 7). So action t turns frame t into frame t+1, and every episode gi
 Before step 3 there is not enough history: frame 0 repeats and the missing actions are zeros (the arm had not been
 pushed yet), so a dream can start straight after a reset. Frames stay uint8 here; scaling to [-1, 1] is the
 model's job. Train/val split comes from each folder's episodes.csv (split by episode, never by frame).
+Two views (Step 6, DECISIONS 2026-12-18): with zoom folders (data/render_zoom.py, same file names, `frames_zoom`),
+every frame becomes 6 channels = recorded view (RGB) + fixed zoomed view of the can and goal (RGB).
 Sanity checks: shapes and dtypes, target == frame t+1, padding at t = 0, an image grid of examples.
 """
 import argparse
@@ -24,22 +26,37 @@ from torch.utils.data import Dataset  # noqa: E402
 from envs.constants import ACTION_DIM, CONTEXT_FRAMES, EPISODE_STEPS, FINGERTIP_XYZ, FRAME_SIZE, OBJECT_XYZ  # noqa: E402
 
 
-def load_episodes(data_dir: Path, split: str, limit: int | None) -> tuple[np.ndarray, np.ndarray]:
-    """All episodes of one split -> frames (N, 101, 64, 64, 3) uint8 and actions (N, 100, 7) float32."""
+def load_episodes(data_dir: Path, split: str, limit: int | None,
+                  zoom_dir: Path | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """All episodes of one split -> frames (N, 101, 64, 64, C) uint8 and actions (N, 100, 7) float32.
+    C = 3, or 6 when zoom_dir holds the zoomed view of the same episodes (normal view first)."""
     index = pd.read_csv(data_dir / "episodes.csv")
     files = index.loc[index["split"] == split, "file"].tolist()[:limit]
     frames, actions = [], []
     for f in files:
         with np.load(data_dir / f) as ep:
-            frames.append(ep["frames"]); actions.append(ep["actions"].astype(np.float32))
+            fr = ep["frames"]; actions.append(ep["actions"].astype(np.float32))
+        if zoom_dir is not None:
+            with np.load(zoom_dir / f) as z:
+                fr = np.concatenate([fr, z["frames_zoom"]], axis=-1)       # 2 views -> 6 channels
+        frames.append(fr)
     return np.stack(frames), np.stack(actions)
 
 
-def load_split(dirs: list[Path], split: str, limit: int | None) -> tuple[np.ndarray, np.ndarray]:
+def load_split(dirs: list[Path], split: str, limit: int | None,
+               zoom_dirs: list[Path] | None = None) -> tuple[np.ndarray, np.ndarray]:
     """The same split from several folders, joined (each folder keeps its own episode split; a folder with no
-    episodes of this split, like the all-train pushing data, is skipped)."""
-    parts = [load_episodes(d, split, limit) for d in dirs if (pd.read_csv(d / "episodes.csv")["split"] == split).any()]
+    episodes of this split, like the all-train pushing data, is skipped). zoom_dirs: one per folder, same order."""
+    zoom_dirs = zoom_dirs or [None] * len(dirs)
+    assert len(zoom_dirs) == len(dirs), "give one zoom folder per data folder, in the same order"
+    parts = [load_episodes(d, split, limit, z) for d, z in zip(dirs, zoom_dirs)
+             if (pd.read_csv(d / "episodes.csv")["split"] == split).any()]
     return np.concatenate([p[0] for p in parts]), np.concatenate([p[1] for p in parts])
+
+
+def views_side_by_side(img: torch.Tensor) -> np.ndarray:
+    """(C, H, W) uint8 with C = 3 per view -> (H, W * views, 3) for plotting: normal view, then zoomed view."""
+    return torch.cat(img.split(3, dim=0), dim=2).permute(1, 2, 0).numpy()
 
 
 def contact_steps(dirs: list[Path], split: str, limit: int | None, can_mm: float, near_cm: float) -> np.ndarray:
@@ -88,7 +105,7 @@ def save_grid(ds: NextFrameDataset, items: list[int], path: Path) -> None:
         t = i % ds.steps
         for k, ax in enumerate(row):
             img = ctx[k] if k < ds.n else target
-            ax.imshow(img.permute(1, 2, 0).numpy()); ax.set_xticks([]); ax.set_yticks([])
+            ax.imshow(views_side_by_side(img)); ax.set_xticks([]); ax.set_yticks([])
             ax.set_title(f"frame {max(t - ds.n + 1 + k, 0)}" if k < ds.n else f"TARGET {t + 1}", fontsize=8)
         row[0].set_ylabel(f"t={t}\n|a_t|={act[-1].norm():.2f}", fontsize=8)
     fig.suptitle("World-model examples: 4 context frames -> next frame")
@@ -100,6 +117,7 @@ def main() -> None:
     parser.add_argument("--config", required=True)
     parser.add_argument("--data-dir", help="override data.data_dir")
     parser.add_argument("--extra-data-dir", action="append", help="override data.extra_data_dirs (repeatable)")
+    parser.add_argument("--zoom-data-dir", action="append", help="override data.zoom_data_dirs (repeatable, same order)")
     parser.add_argument("--limit", type=int, help="episodes per split per folder, for a quick test")
     parser.add_argument("--out", default="outputs/world_model_data_check.png")
     args = parser.parse_args()
@@ -107,17 +125,19 @@ def main() -> None:
     assert cfg["context_frames"] == CONTEXT_FRAMES, "context_frames must match envs/constants.py"
     dirs = [Path(args.data_dir or cfg["data_dir"]), *map(Path, args.extra_data_dir or cfg.get("extra_data_dirs", []))]
 
-    train_f, train_a = load_split(dirs, "train", args.limit)
-    val_f, val_a = load_split(dirs, "val", args.limit)
+    zoom = [Path(p) for p in (args.zoom_data_dir or cfg.get("zoom_data_dirs") or [])] or None
+    train_f, train_a = load_split(dirs, "train", args.limit, zoom)
+    val_f, val_a = load_split(dirs, "val", args.limit, zoom)
+    c = train_f.shape[-1]
     train, val = NextFrameDataset(train_f, train_a), NextFrameDataset(val_f, val_a)
     print(f"folders: {', '.join(map(str, dirs))}")
     print(f"train {len(train_f)} episodes -> {len(train):,} examples | val {len(val_f)} episodes -> {len(val):,} examples")
     print(f"RAM for frames: {(train_f.nbytes + val_f.nbytes) / 1e9:.2f} GB")
 
     ctx, act, target = train[0]                                                          # sanity check 1: shapes
-    assert ctx.shape == (CONTEXT_FRAMES, 3, FRAME_SIZE, FRAME_SIZE) and ctx.dtype == torch.uint8
+    assert ctx.shape == (CONTEXT_FRAMES, c, FRAME_SIZE, FRAME_SIZE) and ctx.dtype == torch.uint8
     assert act.shape == (CONTEXT_FRAMES, ACTION_DIM) and act.dtype == torch.float32
-    assert target.shape == (3, FRAME_SIZE, FRAME_SIZE) and target.dtype == torch.uint8
+    assert target.shape == (c, FRAME_SIZE, FRAME_SIZE) and target.dtype == torch.uint8
     print(f"shapes OK | context {tuple(ctx.shape)} | actions {tuple(act.shape)} | target {tuple(target.shape)}")
 
     assert all(torch.equal(ctx[k], ctx[0]) for k in range(CONTEXT_FRAMES))               # check 2: padding at t=0

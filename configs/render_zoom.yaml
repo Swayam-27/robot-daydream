@@ -1,0 +1,11 @@
+# Re-render every recorded episode with the fixed zoomed camera (Step 6, two-view world model).
+# Chosen in the zoom check (DECISIONS 2026-12-18): one fixed camera, same angles as CAMERA_CONFIG,
+# aimed at the table surface at (0.45, -0.20), 0.8 m back (the recorded view: 1.6 m).
+# Replays each episode's saved actions from its seed on the laptop (replay is exact) and saves ONLY the zoomed frames,
+# under the same file names, so a zoom file pairs with its original episode.
+zoom_view: {aim: [0.45, -0.20], distance: 0.80}
+datasets:                      # source folder -> output folder
+  outputs/dataset: outputs/zoom/dataset
+  outputs/dataset_dagger: outputs/zoom/dataset_dagger
+  outputs/dataset_push: outputs/zoom/dataset_push
+max_state_diff: 1.0e-5         # stop if a replay drifts from the recording by more than this
