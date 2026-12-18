@@ -12,6 +12,7 @@ every frame becomes 6 channels = recorded view (RGB) + fixed zoomed view of the 
 Sanity checks: shapes and dtypes, target == frame t+1, padding at t = 0, an image grid of examples.
 """
 import argparse
+import time
 from pathlib import Path
 
 import matplotlib
@@ -26,32 +27,35 @@ from torch.utils.data import Dataset  # noqa: E402
 from envs.constants import ACTION_DIM, CONTEXT_FRAMES, EPISODE_STEPS, FINGERTIP_XYZ, FRAME_SIZE, OBJECT_XYZ  # noqa: E402
 
 
-def load_episodes(data_dir: Path, split: str, limit: int | None,
-                  zoom_dir: Path | None = None) -> tuple[np.ndarray, np.ndarray]:
-    """All episodes of one split -> frames (N, 101, 64, 64, C) uint8 and actions (N, 100, 7) float32.
-    C = 3, or 6 when zoom_dir holds the zoomed view of the same episodes (normal view first)."""
+def split_files(data_dir: Path, split: str, limit: int | None) -> list[str]:
+    """File names of one split of one folder (episodes.csv order), at most `limit`."""
     index = pd.read_csv(data_dir / "episodes.csv")
-    files = index.loc[index["split"] == split, "file"].tolist()[:limit]
-    frames, actions = [], []
-    for f in files:
-        with np.load(data_dir / f) as ep:
-            fr = ep["frames"]; actions.append(ep["actions"].astype(np.float32))
-        if zoom_dir is not None:
-            with np.load(zoom_dir / f) as z:
-                fr = np.concatenate([fr, z["frames_zoom"]], axis=-1)       # 2 views -> 6 channels
-        frames.append(fr)
-    return np.stack(frames), np.stack(actions)
+    return index.loc[index["split"] == split, "file"].tolist()[:limit]
 
 
 def load_split(dirs: list[Path], split: str, limit: int | None,
                zoom_dirs: list[Path] | None = None) -> tuple[np.ndarray, np.ndarray]:
-    """The same split from several folders, joined (each folder keeps its own episode split; a folder with no
-    episodes of this split, like the all-train pushing data, is skipped). zoom_dirs: one per folder, same order."""
+    """The same split from several folders, joined -> frames (N, 101, 64, 64, C) uint8, actions (N, 100, 7) float32.
+    Each folder keeps its own episode split; a folder with no episodes of this split (like the all-train pushing data)
+    adds nothing. C = 3, or 6 with zoom_dirs (one per folder, same order): recorded view, then the zoomed view.
+    The output arrays are allocated ONCE and filled in place: with two views the frames are ~7.6 GB, and building
+    lists, stacking and joining them (the old way) needed ~3x that in RAM."""
     zoom_dirs = zoom_dirs or [None] * len(dirs)
     assert len(zoom_dirs) == len(dirs), "give one zoom folder per data folder, in the same order"
-    parts = [load_episodes(d, split, limit, z) for d, z in zip(dirs, zoom_dirs)
-             if (pd.read_csv(d / "episodes.csv")["split"] == split).any()]
-    return np.concatenate([p[0] for p in parts]), np.concatenate([p[1] for p in parts])
+    jobs = [(d, z, f) for d, z in zip(dirs, zoom_dirs) for f in split_files(d, split, limit)]
+    channels = 6 if zoom_dirs[0] is not None else 3
+    frames = np.empty((len(jobs), EPISODE_STEPS + 1, FRAME_SIZE, FRAME_SIZE, channels), dtype=np.uint8)
+    actions = np.empty((len(jobs), EPISODE_STEPS, ACTION_DIM), dtype=np.float32)
+    t0 = time.time()
+    for i, (d, z, f) in enumerate(jobs):
+        if i % 500 == 0 and len(jobs) > 500:
+            print(f"  loading {split}: {i}/{len(jobs)} episodes, {time.time() - t0:.0f} s", flush=True)
+        with np.load(d / f) as ep:
+            frames[i, ..., :3] = ep["frames"]; actions[i] = ep["actions"]
+        if z is not None:
+            with np.load(z / f) as zz:
+                frames[i, ..., 3:] = zz["frames_zoom"]                      # 2 views -> 6 channels
+    return frames, actions
 
 
 def views_side_by_side(img: torch.Tensor) -> np.ndarray:
