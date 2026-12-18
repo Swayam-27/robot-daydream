@@ -363,6 +363,16 @@ Then the same 100 dreams again:
 
 **Why:** think of a student graded on a whole page who keeps polishing the big drawing (the arm) and gets more marks while the tiny detail (the can, about 8 pixels) is still wrong. Our grade, the error on all moving pixels, is mostly arm. So **practising longer with the same grade improves what the grade rewards**. To fix the can we must change what the model trains *on* (more pushing examples) or what it's graded *on* (count the can's pixels more). That's the next single change.
 
+### Showing the pushing more often: a "fix" that cheated (2026-12-18)
+
+We tried changing what the model trains *on*: moments where the arm is at the can were drawn 3 times as often (70% of practice instead of 43%). The headline number looked fantastic: the can was lost in **0** of 100 dreams instead of 24.
+
+Then we looked at the pictures. The dreamed arm **barely moves**. It stays stretched out near where it started, and after about 30 frames it breaks up into white streaks. The can "survives" only because the arm never reaches it: in every brain the can's error is the same as "nothing moves". Given another brain's actions, the dreamed arm moves 8.5 cm where the real one moves 28.
+
+Why: showing pushing more often means showing everything else *less*, mostly the arm's big swing from its start pose. The model got worse at exactly that.
+
+**Lesson for interviews:** a model can improve your metric by failing in a new way. Zero lost cans was true and meaningless. Always look at the frames.
+
 | Piece | Real term | Where |
 | --- | --- | --- |
 | The dream | Autoregressive rollout | `eval/dream.py` (Kaggle: `notebooks/step6_dream.ipynb`) |

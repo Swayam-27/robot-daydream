@@ -17,6 +17,7 @@ SETTINGS = {  # folder -> label (same 100 validation episodes, same seed)
     "dream_v1_aug03": "v1, dream-time aug 0.3",
     "dream_v1_noaug": "no augmentation, 3 h",
     "dream_v1_noaug_long": "no augmentation, 12 h",
+    "dream_v1_noaug_contact": "no augmentation, pushing 3x, 3 h",
 }
 OUT = Path("outputs/dream_compare.png")
 
