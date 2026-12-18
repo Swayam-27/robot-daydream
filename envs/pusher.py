@@ -68,6 +68,15 @@ class PusherEnv:
         """Current camera image, (64, 64, 3) uint8."""
         return self._env.render()
 
+    def aim_camera(self, lookat: tuple[float, float, float], distance: float) -> None:
+        """Move the camera's aim point and distance (angles stay as in CAMERA_CONFIG); used for zoomed views.
+
+        The renderer applies CAMERA_CONFIG once when it is created, so a change here lasts until the next call.
+        """
+        viewer = self._env.unwrapped.mujoco_renderer._get_viewer(render_mode="rgb_array")
+        viewer.cam.lookat[:] = lookat
+        viewer.cam.distance = distance
+
     def state(self) -> np.ndarray:
         """Current true 23-number state."""
         assert self._obs is not None, "call reset() first"
