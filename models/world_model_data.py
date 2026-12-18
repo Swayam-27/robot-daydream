@@ -36,8 +36,9 @@ def load_episodes(data_dir: Path, split: str, limit: int | None) -> tuple[np.nda
 
 
 def load_split(dirs: list[Path], split: str, limit: int | None) -> tuple[np.ndarray, np.ndarray]:
-    """The same split from several folders, joined (each folder keeps its own episode split)."""
-    parts = [load_episodes(d, split, limit) for d in dirs]
+    """The same split from several folders, joined (each folder keeps its own episode split; a folder with no
+    episodes of this split, like the all-train pushing data, is skipped)."""
+    parts = [load_episodes(d, split, limit) for d in dirs if (pd.read_csv(d / "episodes.csv")["split"] == split).any()]
     return np.concatenate([p[0] for p in parts]), np.concatenate([p[1] for p in parts])
 
 
