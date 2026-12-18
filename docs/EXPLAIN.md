@@ -373,6 +373,16 @@ Why: showing pushing more often means showing everything else *less*, mostly the
 
 **Lesson for interviews:** a model can improve your metric by failing in a new way. Zero lost cans was true and meaningless. Always look at the frames.
 
+### More pushing videos: the arm freezes at the can (2026-12-18)
+
+Next we added practice instead of reshuffling it: 999 brand-new videos recorded on the laptop, where the can moves in 73% of the steps. Nothing old was taken away. Again **0** of 100 cans were lost, and again the pictures told the real story.
+
+This time the dreamed arm *does* reach the can, and then it **freezes against it**. The can never moves; in every brain its error is the same as "nothing moves". From about frame 30 the whole dream nearly stops: per step it changes 0.10% of the pixels, where the real video changes 1.37%. Given another brain's actions, the dreamed arm moves 11 cm where the real one moves 28.
+
+Two different "show it more pushing" changes ended the same way: when unsure, the model plays it safe. It keeps the can where it was and stops the arm, instead of drawing a push it might get wrong. One fair caveat: with 36% more videos in the same 3 hours, each video was seen about 5 times instead of 7.5, and we already know more practice is what makes the arm move.
+
+**Lesson for interviews:** more data of the right kind is not automatically better. The model must also be *graded* in a way that rewards getting the rare thing right.
+
 | Piece | Real term | Where |
 | --- | --- | --- |
 | The dream | Autoregressive rollout | `eval/dream.py` (Kaggle: `notebooks/step6_dream.ipynb`) |
@@ -382,6 +392,7 @@ Why: showing pushing more often means showing everything else *less*, mostly the
 | Does it obey the controls | Action-following test | `eval/action_test.py` |
 | Switching one piece off to prove it matters | Ablation | `configs/world_model_v1_noaug.yaml` |
 | Training longer, picking up where it stopped | Resuming from a checkpoint (weights + optimiser state) | `configs/world_model_v1_noaug_long.yaml` |
+| Extra pushing videos | Targeted data collection | `configs/dataset_push.yaml`, `configs/world_model_v1_noaug_push.yaml` |
 
 ---
 
