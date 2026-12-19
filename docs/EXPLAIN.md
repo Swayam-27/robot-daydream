@@ -383,6 +383,14 @@ Two different "show it more pushing" changes ended the same way: when unsure, th
 
 **Lesson for interviews:** more data of the right kind is not automatically better. The model must also be *graded* in a way that rewards getting the rare thing right.
 
+### A magnifying glass for the can: the two views disagree (2026-12-19)
+
+In the normal picture a pushed can moves less than a tenth of a pixel per frame, so we added a second, zoomed camera and let one model draw both pictures at once. It failed too. In the normal view the arm hardly leaves its start pose. In the zoomed view a blurry arm slides in, but the can still isn't pushed. The two pictures don't even tell the same story.
+
+A small test showed one reason. We gave each model *real* frames and asked for just one next frame. From the still first frame, the old model draws 73% of the arm's movement and the two-view model only 10%. It's like a car that won't pull away: the next picture looks just as still as the last one, so the model sees "nothing is moving" and keeps it that way. A likely cause (not tested): the zoomed picture has far more moving pixels, so it got most of the attention during training.
+
+**Lesson for interviews:** test one step from real frames before blaming "drift". It separates "never learned to move" from "small errors pile up".
+
 | Piece | Real term | Where |
 | --- | --- | --- |
 | The dream | Autoregressive rollout | `eval/dream.py` (Kaggle: `notebooks/step6_dream.ipynb`) |
@@ -392,6 +400,8 @@ Two different "show it more pushing" changes ended the same way: when unsure, th
 | Does it obey the controls | Action-following test | `eval/action_test.py` |
 | Switching one piece off to prove it matters | Ablation | `configs/world_model_v1_noaug.yaml` |
 | Training longer, picking up where it stopped | Resuming from a checkpoint (weights + optimiser state) | `configs/world_model_v1_noaug_long.yaml` |
+| Does one step move enough | One-step (teacher-forced) test | `eval/one_step_motion.py` |
+| Two cameras in one model | Multi-view input (6 channels) | `configs/world_model_v1_noaug_zoom.yaml` |
 | Extra pushing videos | Targeted data collection | `configs/dataset_push.yaml`, `configs/world_model_v1_noaug_push.yaml` |
 
 ---
