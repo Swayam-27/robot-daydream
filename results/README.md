@@ -24,3 +24,5 @@ Small result files copied from `outputs/` (which is gitignored) so the numbers b
 | `dream_behaviour.csv/.png` | `eval/dream_behaviour.py` | What each brain does in its dreams: start, closest approach, can movement, lost cans, score with and without a visible can |
 | `headline.csv/.png`, `headline_correlations.csv`, `headline_per_seed.csv` | `eval/headline.py` | **Step 8**: A, B and C with the same start and score; Spearman A-C 0.58 (95% 0.20 to 0.75), A-B 0.99, B-C 0.55 |
 | `headline_failures.csv/.png` | `eval/headline.py` | Failure types over the 500 dreams, and one example of each (real above, dream below) |
+| `step9_rollout_eval_log.csv` | `models/finetune_rollout.py` | **Step 9, first try** (lr 1e-4): scores of 15-frame validation dreams every 1,000 steps |
+| `dream_compare.png` | `eval/compare_dreams.py` | Drift of all 8 world-model settings on the same 100 validation episodes |

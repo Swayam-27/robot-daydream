@@ -442,6 +442,24 @@ Three exams, same start, same length, same marking: **A** (real world, perfect e
 
 ---
 
+## Chapter 9 · Practising on its own dreams (Step 9)
+
+A driving student who only ever sat in a perfectly centred car panics when it drifts. Our world model was the same: it trained on perfect real frames, then had to work from its own slightly wrong drawings. So we let it dream 12 frames and asked it to draw the REAL next frame from those.
+
+**What got much better:** the can. Before, 42 of 100 long dreams lost it for good; after, 13. With skilled brains the arm ends about 8 cm from the truth instead of 20, and the can now really gets pushed.
+
+**What got worse:** wild brains. When the arm flails (random moves), it swings to the edge of the table and melts into a blob.
+
+**The verdict:** we wrote four pass marks before training. One was "a push started halfway must be stronger than before" (above 0.65 of the true push). It scored 0.60, so by our own rule the fix did not pass, even though the long dreams improved. Writing the pass marks first is what stops you from only counting the good news.
+
+| Piece | Real term | Where |
+| --- | --- | --- |
+| Practising on your own mistakes | Exposure bias, rollout fine-tuning | `own_examples` in `models/finetune_rollout.py` |
+| Pass marks written first | Pre-registered criteria | DECISIONS, 2026-12-19 |
+| Same 100 dreams before and after | Paired comparison (McNemar test) | `eval/dream_tracking.py` |
+
+---
+
 ## The lab rules, and why they exist
 
 | Rule | Everyday reason |
@@ -456,5 +474,4 @@ Three exams, same start, same length, same marking: **A** (real world, perfect e
 
 ## Coming chapters (one line each)
 
-- **Step 9 · Fix one thing** and measure again.
 - **Step 10 · Ship:** demo, README, resume.

@@ -80,7 +80,9 @@ Tick boxes as work is finished. Step details are in `docs/BUILD_GUIDE.md`.
 - [x] Headline scatter figure · `results/headline.png` (distances, not success rate: success is 0% in the dream)
 
 ## Step 9 · Fix one thing (Dec 22 to 28)
-- [x] One targeted fix chosen and logged in DECISIONS.md · fine-tune the 12 h model on its own 12-frame dreams (`models/finetune_rollout.py`); laptop test passed, Kaggle run not started yet (`notebooks/step9_rollout.ipynb`)
+- [x] One targeted fix chosen and logged in DECISIONS.md · fine-tune the 12 h model on its own 12-frame dreams (`models/finetune_rollout.py`); `notebooks/step9_rollout.ipynb`
+  - **First try, lr 1e-4 (2026-12-19): not passed.** Lost cans 42 -> 13 of 100, fingertip error at 100 23.4 -> 21.0 cm, action swap 26.0 cm, but mid-push share 0.60 (needed above 0.65), and the arm melts under wild actions (random brain). Eval seeds not played (DECISIONS)
+  - **Second try, lr 1e-5 (2026-12-19):** only the learning rate changes, same pass criteria; Kaggle run of about 4.5 h
 - [ ] Steps 6 to 8 rerun; before/after table
 
 ## Step 10 · Ship (Dec 29 to Jan 4)
