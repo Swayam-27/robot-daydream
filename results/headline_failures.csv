@@ -1,0 +1,11 @@
+,can lost,push too weak,pushed away,roughly right
+sac_960k,7,19,0,24
+sac_600k,10,22,0,18
+sac_400k,15,24,0,11
+sac_260k,18,17,1,14
+sac_960k_n0.6,16,19,0,15
+sac_960k_n0.8,10,19,2,19
+sac_960k_n1.0,11,14,3,22
+sac_960k_n1.3,23,3,3,21
+sac_100k,8,3,1,38
+random,23,0,0,27

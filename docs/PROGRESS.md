@@ -1,6 +1,6 @@
 # Progress
 
-**Current step:** Step 7 · Policies in the dream (ranking C done 2026-12-19; Step 6 closed with the 12 h no-aug model)
+**Current step:** Step 9 · Fix one thing (Steps 7 and 8 done 2026-12-19)
 **Target:** resume-ready on 2027-01-04. Exams start Nov 30 (no project work during exams).
 
 Tick boxes as work is finished. Step details are in `docs/BUILD_GUIDE.md`.
@@ -70,14 +70,14 @@ Tick boxes as work is finished. Step details are in `docs/BUILD_GUIDE.md`.
 ## Step 7 · Policies in the dream (Dec 8 to 14)
 - [x] Closed loop: dream frame -> reader -> policy -> action -> next frame · `eval/ranking_c.py`, 12 h no-aug world model, reader v4, 4 real start frames, 10 brains x 50 eval seeds on the Kaggle GPU (`notebooks/step7_ranking_c.ipynb`)
 - [x] `dream_scores.csv` (ranking C), deterministic on rerun · **preliminary Spearman(A, C) = 0.576 (95% range 0.20 to 0.75)**; dream scores squeezed into 21.3-26.3 cm (real 5.8-24.5), 8 of 9 gaps near-ties, random ranks 4th because its can stays put or vanishes (`results/dream_behaviour.csv`, DECISIONS)
-- [ ] Real vs dream videos of the same seeds side by side
+- [x] Real vs dream videos of the same seeds side by side · `outputs/step8/real_vs_dream_*.gif` (4 brains, first eval seed)
 
 ## Step 8 · Headline experiment (Dec 15 to 21)
-- [ ] A, B rescored with the same warm-up as C
-- [ ] Spearman A-C, A-B, B-C with bootstrap ranges
-- [ ] Absolute gap reported; held-out policies checked
-- [ ] Failure analysis: top 3 failure types
-- [ ] Headline scatter figure
+- [x] A, B rescored with the same warm-up as C · `eval/rescore_ab.py`, same 97 policy steps and last-5-frames score
+- [x] Spearman A-C, A-B, B-C with bootstrap ranges · **A-C 0.58 (0.20 to 0.75)**, A-B 0.99 (0.92 to 1.00), B-C 0.55 (0.19 to 0.73)
+- [x] Absolute gap reported; held-out policies checked · mean A 15.7, B 19.8, C 23.4 cm; held-out brains 2 places off each (3 -> 5, 6 -> 8)
+- [x] Failure analysis: top 3 failure types · 500 dreams: can lost 141, push too weak 140, pushed away 10 (`results/headline_failures.png`)
+- [x] Headline scatter figure · `results/headline.png` (distances, not success rate: success is 0% in the dream)
 
 ## Step 9 · Fix one thing (Dec 22 to 28)
 - [ ] One targeted fix chosen and logged in DECISIONS.md

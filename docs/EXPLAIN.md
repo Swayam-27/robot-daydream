@@ -424,6 +424,24 @@ Now the brains play a video game that another network is dreaming up. They see a
 
 ---
 
+## Chapter 8 · The verdict (Step 8)
+
+Three exams, same start, same length, same marking: **A** (real world, perfect eyesight), **B** (real world, camera eyes) and **C** (dream, camera eyes). If B keeps A's order, the eyes are fine. If C loses it, the dream is to blame.
+
+**The verdict:** A-B 0.99, A-C 0.58 (95% range 0.20 to 0.75). The eyes keep the order; the dream breaks it. The dream is also a bad teacher in a specific way: it squeezes everyone into nearly the same mark (21 to 26 cm, where reality spans 7 to 25).
+
+**What goes wrong, over 500 dreams:** in 141 the can vanishes, in 140 the push is too weak, in 10 the can goes the wrong way.
+
+**Lesson for interviews:** ranking B is the control experiment. Without it you could not tell whether the camera reader or the world model ruined the ranking.
+
+| Piece | Real term | Where |
+| --- | --- | --- |
+| Same start and marking for all three | Controlled comparison | `eval/rescore_ab.py` |
+| "How sure are we?" | Bootstrap confidence range over seeds | `eval/headline.py` |
+| Sorting the mistakes | Failure taxonomy with rules fixed beforehand | `failure_type` in `eval/headline.py` |
+
+---
+
 ## The lab rules, and why they exist
 
 | Rule | Everyday reason |
@@ -438,6 +456,5 @@ Now the brains play a video game that another network is dreaming up. They see a
 
 ## Coming chapters (one line each)
 
-- **Step 8 · The verdict:** does ranking C match ranking A? (Spearman)
 - **Step 9 · Fix one thing** and measure again.
 - **Step 10 · Ship:** demo, README, resume.
