@@ -38,12 +38,13 @@ def pick_windows(states: np.ndarray, horizon: int, push_cm: float, n: int) -> li
 @torch.no_grad()
 def dream_on(model: WorldModel, frames: np.ndarray, actions: np.ndarray, horizon: int) -> np.ndarray:
     """frames (B, 4 + horizon, 64, 64, C), actions (B, 3 + horizon, 7) -> same shape, the last `horizon` dreamed."""
-    x = torch.from_numpy(frames.transpose(0, 1, 4, 2, 3).copy())
-    act = torch.from_numpy(actions.copy()).float()
+    dev = next(model.parameters()).device
+    x = torch.from_numpy(frames.transpose(0, 1, 4, 2, 3).copy()).to(dev)
+    act = torch.from_numpy(actions.copy()).float().to(dev)
     x[:, 4:] = 0                                                                      # no peeking at the future
     for i in range(horizon):
         x[:, 4 + i] = model.sample(x[:, i:i + 4], act[:, i:i + 4])
-    return x.numpy().transpose(0, 1, 3, 4, 2)
+    return x.cpu().numpy().transpose(0, 1, 3, 4, 2)
 
 
 def main() -> None:
@@ -58,6 +59,7 @@ def main() -> None:
     a = p.parse_args()
     ck = torch.load(a.checkpoint, map_location="cpu", weights_only=False)
     model = WorldModel(ck["config"]); model.load_state_dict(ck["model"]); model.eval()
+    model.to("cuda" if torch.cuda.is_available() else "cpu")
     d = np.load(a.dreams); states, actions, brains, real = d["states"], d["actions"], d["brains"], d["real"]
     if model.image_channels == 6:
         real = np.concatenate([real, d["real_zoom"]], axis=-1)

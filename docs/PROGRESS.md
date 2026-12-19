@@ -80,7 +80,7 @@ Tick boxes as work is finished. Step details are in `docs/BUILD_GUIDE.md`.
 - [x] Headline scatter figure · `results/headline.png` (distances, not success rate: success is 0% in the dream)
 
 ## Step 9 · Fix one thing (Dec 22 to 28)
-- [ ] One targeted fix chosen and logged in DECISIONS.md
+- [x] One targeted fix chosen and logged in DECISIONS.md · fine-tune the 12 h model on its own 12-frame dreams (`models/finetune_rollout.py`); laptop test passed, Kaggle run not started yet (`notebooks/step9_rollout.ipynb`)
 - [ ] Steps 6 to 8 rerun; before/after table
 
 ## Step 10 · Ship (Dec 29 to Jan 4)

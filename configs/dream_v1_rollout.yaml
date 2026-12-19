@@ -1,0 +1,15 @@
+# Step 9: the same 100-episode dream test for the rollout-fine-tuned model; only the model changes vs dream_v1_noaug_long.yaml.
+world_model: world_model_v1_rollout          # checked against the checkpoint's own name
+checkpoint: outputs/world_model_v1_rollout/best.pt
+data_dirs: [outputs/dataset, outputs/dataset_dagger]   # VALIDATION episodes only
+n_episodes: 100          # round-robin over the 8 recorded brains, fixed seed
+real_start_frames: 1     # real frames given before dreaming starts: 1 = straight after reset, as in Step 7 (guide: 4)
+denoising_steps: 3       # as trained/evaluated in Step 5
+aug_level: 0.0           # context-noise level the model is TOLD at dream time (v1 trained on 0-0.7)
+swap_actions: true       # also dream every start with another brain's actions (for eval/action_test.py)
+seed: 0
+batch: 50
+out_dir: outputs/dream_v1_rollout
+gif_episodes: 8          # one per brain
+reader: outputs/reader_v4/reader_best.pt   # for eval/dream_tracking.py
+can_bright: 170          # a pixel this bright in R, G and B is the can (calibrated on real validation frames)

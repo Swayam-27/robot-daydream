@@ -109,6 +109,10 @@ I taught a neural network to imagine how a robot arm's world behaves just by wat
 | DAgger | The fix for that: run the system with the model in charge, record the situations it causes along with the correct answers, add them to training, repeat. From imitation learning (Ross et al., 2011) |
 | W&B (Weights & Biases) | A website that logs training curves, images and tables for every run, so runs can be compared later |
 
+## Practising on its own dreams (Step 9)
+
+In training the model always saw perfect, real frames. In a dream it sees its own slightly wrong drawings, which it never practised on, so small mistakes grow (**exposure bias**). The fix: let it dream 12 frames, then ask it to draw the REAL next frame from those dreamed ones. Like a driving student who must also practise steering back after drifting, not only driving when already centred. A **rollout** is one such run of dreamed frames. It is the same trick as DAgger for reader v4.
+
 ## Ways robots learn to move (context for interviews)
 
 A world model isn't required to make a robot move. Common routes:
