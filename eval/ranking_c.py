@@ -3,6 +3,7 @@
 Run:  python -m eval.ranking_c --config configs/ranking_c.yaml --brains sac_960k random     (any split; finished brains are skipped)
       python -m eval.ranking_c --config configs/ranking_c.yaml --check sac_960k             (replay a brain: must be identical)
       python -m eval.ranking_c --config configs/ranking_c.yaml --score                      (table from the saved dreams)
+Kaggle GPU: notebooks/step7_ranking_c.ipynb (adds --start-frames: no rendering there).
 Test: add --train-seeds 8 --out-dir <scratch>   (TRAIN_SEEDS, so nothing is tried out on the exam)
 Loop per step:  last 2 dream frames -> reader -> 23 estimated numbers -> brain -> action -> world model -> next dream frame.
 Start: reset + WARMUP_STEPS zero-torque steps in the real simulator = 4 real frames, the same for every brain.
@@ -106,6 +107,7 @@ def main() -> None:
     parser.add_argument("--score", action="store_true", help="only make the table from the saved dreams")
     parser.add_argument("--train-seeds", type=int, help="test run on this many TRAIN_SEEDS (nothing in scores_dir is written)")
     parser.add_argument("--out-dir", help="override out_dir")
+    parser.add_argument("--start-frames", help="use stored start frames (data/ranking_c_kit.py) instead of rendering them")
     parser.add_argument("--threads", type=int, default=2)
     args = parser.parse_args()
     cfg = yaml.safe_load(open(args.config)); pool_cfg = yaml.safe_load(open(cfg["pool_config"]))
@@ -113,6 +115,7 @@ def main() -> None:
     seeds = TRAIN_SEEDS[:args.train_seeds] if args.train_seeds else EVAL_SEEDS
     out = Path(args.out_dir or cfg["out_dir"]); out.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(args.threads)
+    torch.backends.cudnn.deterministic = True                                    # GPU: the same dream on every rerun
     names = args.brains or [c["name"] for c in pool_cfg["pool"]]
     if args.score:
         return score(out, cfg, names, seeds, save=not args.train_seeds and not args.brains)
@@ -123,7 +126,12 @@ def main() -> None:
     model = WorldModel(ck["config"]); model.load_state_dict(ck["model"]); model.to(device).eval()
     reader = ReaderBundle.load(cfg["reader"], device)
     pool = {p.name: p for p in build_pool(pool_cfg["pool"], Path(pool_cfg["run"]))}
-    start, states = start_frames(seeds)
+    if args.start_frames:                                                        # Kaggle: frames rendered on the laptop
+        kit = np.load(args.start_frames)
+        assert list(kit["seeds"]) == list(seeds), "start frames are for other seeds"
+        start, states = kit["frames"], kit["states"]
+    else:
+        start, states = start_frames(seeds)
     assert start.shape[1] == CONTEXT_FRAMES, "the warm-up must fill the model's context"
     for name in [args.check] if args.check else names:
         path = out / f"{name}.npz"
