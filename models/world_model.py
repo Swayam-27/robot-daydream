@@ -113,15 +113,17 @@ class WorldModel(nn.Module):
 
     @torch.no_grad()
     def sample(self, ctx_u8: Tensor, act: Tensor, steps: int = 3, aug_level: float = 0.0,
-               sigma_min: float = 2e-3, sigma_max: float = 5.0, rho: float = 7.0) -> Tensor:
-        """Draw frame t+1 (B, C, 64, 64) uint8 from pure noise with `steps` Euler steps (DIAMOND's sampler)."""
+               sigma_min: float = 2e-3, sigma_max: float = 5.0, rho: float = 7.0,
+               noise: Tensor | None = None) -> Tensor:
+        """Draw frame t+1 (B, C, 64, 64) uint8 from pure noise with `steps` Euler steps (DIAMOND's sampler).
+        noise: the starting noise (B, C, 64, 64), to fix it per episode; None = draw it here."""
         b, dev = len(ctx_u8), ctx_u8.device
         ctx = to_model(ctx_u8).flatten(1, 2)
         aug = torch.full((b,), aug_level, device=dev)
         ramp = torch.linspace(0, 1, steps, device=dev)                     # big steps at high noise, small at low
         sigmas = (sigma_max ** (1 / rho) + ramp * (sigma_min ** (1 / rho) - sigma_max ** (1 / rho))) ** rho
         sigmas = torch.cat((sigmas, sigmas.new_zeros(1)))
-        x = torch.randn(b, self.image_channels, FRAME_SIZE, FRAME_SIZE, device=dev)   # unit noise, exactly as DIAMOND (not x sigma_max)
+        x = noise if noise is not None else torch.randn(b, self.image_channels, FRAME_SIZE, FRAME_SIZE, device=dev)   # unit noise, exactly as DIAMOND (not x sigma_max)
         for sigma, nxt in zip(sigmas[:-1], sigmas[1:]):
             denoised = self.denoise(x, sigma.expand(b), ctx, act, aug)
             x = x + (x - denoised) / sigma * (nxt - sigma)               # Euler: move toward the clean guess
