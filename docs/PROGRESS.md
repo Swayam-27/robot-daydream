@@ -1,6 +1,6 @@
 # Progress
 
-**Current step:** Step 6 · 100-step dream (Step 5 done 2026-11-21)
+**Current step:** Step 7 · Policies in the dream (ranking C done 2026-12-19; Step 6 closed with the 12 h no-aug model)
 **Target:** resume-ready on 2027-01-04. Exams start Nov 30 (no project work during exams).
 
 Tick boxes as work is finished. Step details are in `docs/BUILD_GUIDE.md`.
@@ -68,8 +68,9 @@ Tick boxes as work is finished. Step details are in `docs/BUILD_GUIDE.md`.
 - [ ] Side-by-side GIFs
 
 ## Step 7 · Policies in the dream (Dec 8 to 14)
-- [ ] Closed loop: dream frame -> reader -> policy -> action -> next frame
-- [ ] `dream_scores.csv` (ranking C), deterministic on rerun
+- [x] Closed loop: dream frame -> reader -> policy -> action -> next frame · `eval/ranking_c.py`, 12 h no-aug world model, reader v4, 4 real start frames, 10 brains x 50 eval seeds on the Kaggle GPU (`notebooks/step7_ranking_c.ipynb`)
+- [x] `dream_scores.csv` (ranking C), deterministic on rerun · **preliminary Spearman(A, C) = 0.576 (95% range 0.20 to 0.75)**; dream scores squeezed into 21.3-26.3 cm (real 5.8-24.5), 8 of 9 gaps near-ties, random ranks 4th because its can stays put or vanishes (`results/dream_behaviour.csv`, DECISIONS)
+- [ ] Real vs dream videos of the same seeds side by side
 
 ## Step 8 · Headline experiment (Dec 15 to 21)
 - [ ] A, B rescored with the same warm-up as C

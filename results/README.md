@@ -20,3 +20,5 @@ Small result files copied from `outputs/` (which is gitignored) so the numbers b
 | `world_model_v1_eval_log.csv` | `models/train_world_model.py` | World model v1 (Kaggle T4, 3 h, 32,202 steps): val loss and one-step pixel errors every 2,000 steps, whole image and moving pixels, vs copy-last-frame |
 | `world_model_v1_samples_step{02000,32000}.png` | `models/train_world_model.py` | Same 8 validation examples at step 2,000 and 32,000: newest context, real next frame, prediction, error x4 |
 | `world_model_v1_contact_check.csv/.png` | `eval/contact_check.py` | World model v1 one-step error on 128 validation steps where the can moved > 1 mm (contact) vs 128 where it did not, next to copy-last-frame; grid of the biggest pushes |
+| `dream_scores.csv`, `dream_scores_per_seed.csv` | `eval/ranking_c.py` | **Ranking C**: the 10 brains on the 50 eval seeds inside the dream (12 h no-aug model, reader v4). Spearman(A, C) = 0.576, before Step 8's same-warm-up rescoring of A and B |
+| `dream_behaviour.csv/.png` | `eval/dream_behaviour.py` | What each brain does in its dreams: start, closest approach, can movement, lost cans, score with and without a visible can |

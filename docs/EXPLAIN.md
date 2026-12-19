@@ -406,6 +406,24 @@ A small test showed one reason. We gave each model *real* frames and asked for j
 
 ---
 
+## Chapter 7 · The brains play in the dream (Step 7)
+
+Now the brains play a video game that another network is dreaming up. They see a dreamed picture, the reader turns it into numbers, the brain picks an action, and the world model draws the next picture. The real simulator only gives the first 4 frames. All 10 brains play the same 50 starts, and their final can-to-goal distance gives **ranking C**.
+
+**The result:** Spearman(A, C) = 0.58, with a 95% range of 0.20 to 0.75. The dream picks the right winner, but puts the random brain 4th out of 10.
+
+**Why does random do so well?** Imagine an exam where leaving the page blank earns 24.5 and lower is better. Random hardly touches the can, so it gets the blank-page score. In almost half of its dreams the can also vanishes, and the reader, which must always answer, guesses a spot closer to the goal. Meanwhile the good brains walk up to the can and push, but the dreamed can barely moves, so their hard work earns only 2 to 3 cm. In reality the best brain earns 19.
+
+**Lesson for interviews:** a ranking can look half right for the wrong reasons. Check the "do nothing" score, count the cases where the measurement is a guess, and watch the videos.
+
+| Piece | Real term | Where |
+| --- | --- | --- |
+| Playing inside the dream | Closed-loop policy evaluation in a world model | `eval/ranking_c.py` |
+| What each brain does there | Failure analysis | `eval/dream_behaviour.py` |
+| The same luck for every brain | Common random numbers (noise fixed per seed and step) | `play_in_dream` in `eval/ranking_c.py` |
+
+---
+
 ## The lab rules, and why they exist
 
 | Rule | Everyday reason |
@@ -420,7 +438,6 @@ A small test showed one reason. We gave each model *real* frames and asked for j
 
 ## Coming chapters (one line each)
 
-- **Step 7 · Brains play in the dream:** dream frame, then eyes, then brain, then action, then the next dream frame. That gives **ranking C**.
 - **Step 8 · The verdict:** does ranking C match ranking A? (Spearman)
 - **Step 9 · Fix one thing** and measure again.
 - **Step 10 · Ship:** demo, README, resume.
