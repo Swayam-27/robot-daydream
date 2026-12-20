@@ -87,7 +87,7 @@ Tick boxes as work is finished. Step details are in `docs/BUILD_GUIDE.md`.
 
 ## Step 10 · Ship (Dec 29 to Jan 4)
 - [ ] Gradio demo on Hugging Face Spaces
-- [ ] README written (result first)
+- [ ] README written (result first) · first version done 2026-12-20; left: a friend reads it cold, add the demo link
 - [ ] Repo pinned, resume line added, LinkedIn post
 
 ---

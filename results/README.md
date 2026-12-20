@@ -29,3 +29,4 @@ Small result files copied from `outputs/` (which is gitignored) so the numbers b
 | `dream_compare.png` | `eval/compare_dreams.py` | Drift of all 9 world-model settings on the same 100 validation episodes |
 | `before_after.csv/.png` | `eval/before_after.py` | **Step 9, the main result**: Spearman A-C 0.58 -> 0.87 (95% 0.72 to 0.92), paired change +0.29 (+0.06 to +0.63), gaps and failure counts |
 | `headline_after.csv`, `headline_after_correlations.csv`, `headline_after_per_seed.csv`, `headline_after_failures.csv/.png` | `eval/headline.py` | Step 8's tables for the fine-tuned world model |
+| `real_vs_dream_sac_960k.gif` | `eval/headline.py` | Real simulator and fine-tuned dream side by side, best policy, first eval seed |
