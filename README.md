@@ -1,87 +1,129 @@
-# Robot Arm World Model
+# I taught a neural network to daydream about a robot arm
 
-**Can a neural network that learned only from videos and motor commands of a robot arm tell you which robot policy is best?** Mostly, yes: its ranking of 10 policies matches the real simulator with a **Spearman correlation of 0.87** (95% range 0.72 to 0.92).
+Then I let 10 robot "brains" loose inside the daydream, to see if it could tell me which one is best.
 
-![Real simulator on the left, the learned dream on the right](results/real_vs_dream_sac_960k.gif)
+![Left: the real simulator. Right: the neural network's daydream](results/real_vs_dream_sac_960k.gif)
 
-*Same policy, same start. Left: the real simulator (MuJoCo). Right: the world model, which gets 4 real frames and then draws the other 97 itself.*
+On the left is the real thing. On the right, **nothing is real**. The network saw the first 4 pictures, and then drew every other frame from its own imagination.
 
-## Result
+## Okay, but why would anyone want that?
 
-![Dream score against real score for 10 policies, before and after the fix](results/before_after.png)
+Say you build robots, and you have 10 versions of the software that controls them. Which one is best?
 
-Each dot is one policy, averaged over 50 start positions that were never used in training. On the dashed line, the dream would give exactly the real score.
+You could try all 10 on a real robot. That's slow, and robots break. You could build a perfect simulator instead, but that's slow and hard too.
 
-| | Before the fix | After | Change (95% range) |
-| --- | --- | --- | --- |
-| **Spearman, dream vs real ranking** | 0.58 | **0.87** | +0.29 (+0.06 to +0.63) |
-| Average gap between dream and real score | 8.2 cm | **4.9 cm** | -3.3 (-4.1 to -2.5) |
-| Dreams that lose the can (of 500) | 141 | **33** | -108 |
-| Dreams that push too weakly (of 500) | 140 | **88** | -52 |
-| Dreams that push the can the wrong way (of 500) | **10** | 23 | +13 |
+So here's a third idea: let a neural network watch a robot until it can *imagine* what happens next. Then test all 10 versions inside its imagination. Companies like 1X do this for real humanoid robots. This is my small version of it, built on free GPUs.
 
-## Why it matters
+## The game
 
-Testing every new robot policy on real hardware is slow, and hand-building an accurate simulator is hard. Companies such as 1X use learned world models to predict how a policy will perform before it touches a robot. This is a small version of that idea, with MuJoCo playing the role of reality so that every prediction can be checked.
+A robot arm has one job: **push the white can onto the red circle.** The closer the can ends up, the better the score.
 
-## How it works
+I have 10 brains that play this game. Some are good, some are clumsy, and one just flails around at random. I know exactly how good each one is, because I can also play the game in a proper physics simulator.
 
-1. **World model:** a small diffusion U-Net (4.5M parameters, DIAMOND-style) sees the last 4 frames (64x64) and 4 actions, and draws the next frame.
-2. **State reader:** a CNN turns the last 2 frames into the 23 numbers a policy needs. It is the policy's eyes.
-3. **Closed loop:** dream frame -> reader -> policy -> action -> world model -> next dream frame, up to frame 100. The score is how far the can ends from the goal.
+So the question is simple: **if I only look at the daydream, do I get the same ranking?**
+
+## Did it work?
+
+Mostly, yes!
+
+There's a number for "how similar are these two rankings", called the Spearman correlation. 1 means the same order, and 0 means no connection at all.
+
+- My first try got **0.58**. Meh.
+- After one fix, it got **0.87**.
+
+![The dream's scores against the real scores, before and after the fix](results/before_after.png)
+
+Each dot is a brain, and the number is its true rank. A good daydream has dots that climb from left to right. Before the fix they were almost flat, and the random brain came *4th*. After the fix, the top four are in exactly the right order and random is dead last, where it belongs.
+
+## So what was the fix?
+
+The first daydream had a funny problem: **the can kept disappearing.** The arm would reach for it, and poof, no more can. It's hard to score a game when the ball vanishes.
+
+Here's why. In training, the network always saw perfect, real pictures. But in a daydream it has to continue from its *own* drawings, which are a tiny bit wrong. A small mistake leads to a bigger one, and soon the can is gone.
+
+It's like learning to drive with an instructor who never lets the car drift. The first time you drift on your own, you have no idea what to do.
+
+So I let it drift. The network dreams 12 frames, and then has to draw what *really* happened next, starting from its own messy pictures. Vanished cans went from 141 to 33, out of 500 dreams.
+
+## Things I tried that flopped
+
+The fix was not my first idea. These came before it:
+
+| What I tried | What happened |
+| --- | --- |
+| Train it 4 times longer | The arm got better, but the can vanished even more |
+| Show it the pushing parts 3 times as often | The can never vanished! Because the arm had stopped moving |
+| Record 999 more pushing videos | The arm walked up to the can and froze |
+| Add a second, zoomed-in camera | The arm barely left its starting pose |
+
+The second one taught me the most. The score said "0 lost cans", which looked like a win until I watched the videos. Now I always look at the pictures, not just the numbers.
+
+## What it still gets wrong
+
+- **It's too nice.** One weak brain only taps the can in real life. In the daydream, the can sticks to its hand and rides along towards the goal. It's really 9th, and the dream thinks it's 5th.
+- **It gets dizzy.** When the arm flails around wildly, it melts into a grey blob.
+- **It knows the order, not the exact score.** The best brain really ends 6.5 cm from the goal. The dream says 14.4 cm.
+
+And to be fair about the size of this: it's one game, in a simulator, with 10 brains. It's not a real robot (yet).
+
+---
+
+# For the technical crowd
+
+Everything above, with the proper names.
+
+## How the pieces fit
 
 ```mermaid
 flowchart LR
     F[Dream frames] --> R[State reader] --> P[Policy] -->|action| W[World model] -->|next frame| F
 ```
 
-To find out where errors come from, each policy is ranked three ways:
+- **World model:** a DIAMOND-style diffusion U-Net with EDM (4.5M parameters). It takes the last 4 frames (64x64 RGB) and 4 actions, and samples the next frame in 3 denoising steps.
+- **State reader:** a small CNN that maps the last 2 frames to the 23-number observation the policies expect. It was retrained once with DAgger-style data.
+- **Policies:** SAC checkpoints from one run, noisy copies of the best one, and a random policy, in MuJoCo Pusher-v5. Two of them were kept out of all training data.
+- **Score:** can-to-goal distance, averaged over the last 5 of 100 frames, on 50 start positions never used in training.
 
-| Ranking | World | What the policy sees | Spearman with A |
+## Where does the error come from?
+
+Every policy is ranked three ways, so the reader's mistakes and the dream's mistakes can be told apart:
+
+| Ranking | World | The policy sees | Spearman with A |
 | --- | --- | --- | --- |
 | A | Real simulator | True state | – |
 | B | Real simulator | Reader on real frames | 0.99 |
 | C | Dream | Reader on dream frames | 0.58 -> **0.87** |
 
-B is the control: the reader barely changes the order, so the order was lost in the dream.
+The reader alone barely changes the order, so the order was being lost in the dream.
 
-## The fix: practise on your own dreams
+## Before and after
 
-In training, the model only ever saw perfect real frames. In a dream it works from its own slightly wrong drawings, so small errors grow until the can fades away. I fine-tuned it on its own short dreams: let it draw 12 frames, then train it to draw the **real** next frame from them ([`models/finetune_rollout.py`](models/finetune_rollout.py)). It is the same idea as DAgger, which also fixed the state reader.
+| | Before | After | Change (95% range) |
+| --- | --- | --- | --- |
+| **Spearman, dream vs real** | 0.58 (0.20 to 0.75) | **0.87 (0.72 to 0.92)** | +0.29 (+0.06 to +0.63) |
+| Mean gap, dream vs real score | 8.2 cm | 4.9 cm | -3.3 cm (-4.1 to -2.5) |
+| Can lost (of 500 dreams) | 141 | 33 | -108 |
+| Push too weak (of 500) | 140 | 88 | -52 |
+| Pushed the wrong way (of 500) | 10 | 23 | +13 |
 
-Pass marks were written down before training. The first attempt (learning rate 1e-4) missed one of them; the second (1e-5) met all the measurable ones, and only then were the 50 test positions played again, once.
+The ranges come from a paired bootstrap over start positions ([`eval/before_after.py`](eval/before_after.py)).
 
-## What did not work
+The fix is rollout fine-tuning ([`models/finetune_rollout.py`](models/finetune_rollout.py)): dream 12 frames without gradients, then train on dreamed context with the real next frame as the target. Half of every batch stays ordinary real context.
 
-Each of these was tested on the same 100 validation dreams. The details are in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+## The fine print
 
-| Attempt | What happened |
-| --- | --- |
-| Noise added to the context frames | Tracked the arm worse than training without it |
-| Training 4x longer | Better arm, but more lost cans (24 -> 42 of 100) |
-| Showing pushing steps 3x as often | "0 lost cans", but only because the arm stopped moving |
-| 999 extra pushing episodes | The arm reached the can and froze |
-| A second, zoomed camera view | The arm hardly left its start pose, and the two views disagreed |
+- The pass marks were written down before training. The first attempt (learning rate 1e-4) missed one. The second (1e-5) met every measurable one, and only then were the 50 test starts played again, once.
+- The ranges only cover the choice of start positions, not other policies or training runs. There is one training run per setting.
+- The four lowest-ranked policies in the dream are within 0.7 cm of each other, so their order is weak evidence.
+- The fix includes 4 more hours of training, so not all of the gain is proven to come from the dreamed frames.
+- The "too nice" failure (the dream brings the can closer when reality doesn't) went up from 50 to 111 of 500 dreams.
+- Adding noise to the context frames during training, which GameNGen found essential, tracked the arm worse here.
 
-The lesson: a metric can look perfect for the wrong reason, so I also checked the frames by eye every time.
-
-![Arm and can error over 100 dreamed frames for every world model tried](results/dream_compare.png)
-
-## Where it still fails
+![Arm and can error over 100 dreamed frames, for every world model tried](results/dream_compare.png)
 
 ![One example of each failure type, reality above and dream below](results/headline_after_failures.png)
 
-- **The dream can be too helpful.** One weak policy (`sac_100k`) only taps the can in reality, but in the dream the can sticks to the hand. It is really 9th and the dream ranks it 5th. Over all policies this happens in 111 of 500 dreams, up from 50 before the fix.
-- **Wild motion blurs the arm**, most of all for the random policy.
-- **Absolute scores are off:** the best policy ends 6.5 cm from the goal in reality and 14.4 cm in the dream. Most of that gap is the reader, which gives 15.8 cm even in the real simulator.
-
-## Limitations
-
-- One task, in a simulator, not a real robot.
-- 10 policies and one training run per setting. The ranges cover the choice of start positions only.
-- The four lowest-ranked policies in the dream are within 0.7 cm of each other, so their order is weak evidence.
-- The fix also includes 4 more hours of training, so not all of the gain is proven to come from the dreamed frames.
-- Two policies were kept out of all training data. The dream ranks one exactly right and the other 2 places too low.
+Every decision, including the wrong ones, is in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Run it
 
@@ -89,26 +131,27 @@ The lesson: a metric can look perfect for the wrong reason, so I also checked th
 git clone https://github.com/Swayam-27/robot-world-model.git
 cd robot-world-model
 pip install -r requirements.txt "mujoco==3.17.0" "gymnasium==1.4.0"
-python -m envs.check_env                                      # simulator and camera work
-python -m policies.train_sac --config configs/sac_pusher_1m.yaml   # the policies
-python -m data.record --config configs/dataset.yaml               # the dataset
+python -m envs.check_env                                           # simulator and camera work
+python -m policies.train_sac --config configs/sac_pusher_1m.yaml   # train the policies
+python -m data.record --config configs/dataset.yaml                # record the dataset
 ```
 
-Training ran on free Kaggle GPUs (T4): the notebooks in [`notebooks/`](notebooks) clone this repo and call the scripts. The datasets and weights are in private Kaggle datasets, so the notebooks need your own copies, made with the scripts above.
+The GPU training ran on free Kaggle T4s: the notebooks in [`notebooks/`](notebooks) clone this repo and call the scripts. My datasets and weights are private, so you need to make your own with the commands above.
 
-| Folder | What is in it |
+| Folder | What's in it |
 | --- | --- |
-| `envs/` | Simulator behind a small interface, camera, seeds |
-| `policies/` | SAC training and the pool of 10 policies |
+| `envs/` | The simulator behind a small interface, the camera, the seeds |
+| `policies/` | SAC training and the 10 policies |
 | `data/` | Episode recording |
-| `models/` | State reader, world model, rollout fine-tuning |
+| `models/` | State reader, world model, the fix |
 | `eval/` | Dream tests, the three rankings, before/after |
+| `demo/` | The Gradio demo |
 | `results/` | The numbers and figures behind this page |
-| [`docs/EXPLAIN.md`](docs/EXPLAIN.md) | The whole project as a simple story |
 
-## Related work
+Want the long version of the story? It's in [`docs/EXPLAIN.md`](docs/EXPLAIN.md).
 
-- [DIAMOND](https://github.com/eloialonso/diamond): diffusion world model. Its U-Net blocks are used here (MIT license, [`models/DIAMOND_LICENSE`](models/DIAMOND_LICENSE)).
-- GameNGen: noise augmentation against drift.
-- 1X World Model and GigaWorld-1: world models as robot policy evaluators.
-- DAgger and Self Forcing: training on your own mistakes.
+## Standing on the shoulders of
+
+- [DIAMOND](https://github.com/eloialonso/diamond): the diffusion world model this builds on. Its U-Net blocks are used here (MIT, [`models/DIAMOND_LICENSE`](models/DIAMOND_LICENSE)).
+- GameNGen, Self Forcing and DAgger: ideas about drift and learning from your own mistakes.
+- 1X World Model and GigaWorld-1: world models that judge robot policies.
