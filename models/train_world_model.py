@@ -1,6 +1,6 @@
-"""Step 5: train the world model (models/world_model.py) on stored episodes. Runs on a Kaggle GPU.
+"""Train the world model (models/world_model.py) on stored episodes. Runs on a Kaggle GPU.
 
-Run:  python -m models.train_world_model --config configs/world_model_v1.yaml [--data-dir DIR] [--extra-data-dir DIR]
+Run:  python -m models.train_world_model --config configs/world_model/world_model_v1.yaml [--data-dir DIR] [--extra-data-dir DIR]
       [--resume last.pt] [--limit N --max-steps N --batch-size N --wandb-mode disabled]   (quick laptop test)
 Stops at training.max_steps or training.max_hours, whichever comes first (Kaggle sessions end at 12 h).
 Every eval_every steps, on FIXED validation examples (same examples and same noise each time, so numbers compare):

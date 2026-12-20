@@ -1,6 +1,6 @@
-"""Step 3 sanity check: prove recorded frames, actions and states line up, and save a playback GIF.
+"""Dataset sanity check: prove recorded frames, actions and states line up, and save a playback GIF.
 
-Run:  python -m data.playback --config configs/dataset.yaml [--n 2]
+Run:  python -m data.playback --config configs/data/dataset.yaml [--n 2]
 Checks every file's shapes, then for n random episodes of every brain: reset the simulator to the episode's seed, replay its recorded actions,
 and require every state and frame to match the file exactly (frame t + action t -> frame t+1).
 """

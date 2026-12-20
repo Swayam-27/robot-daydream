@@ -1,9 +1,9 @@
-"""Step 8: rankings A and B again, with exactly ranking C's start and score, so all three are comparable.
+"""Rankings A and B again, with exactly ranking C's start and score, so all three are comparable.
 
-Run:  python -m eval.rescore_ab --config configs/ranking_c.yaml --brains sac_960k random     (any split; saved per brain)
+Run:  python -m eval.rescore_ab --config configs/eval/ranking_c.yaml --brains sac_960k random     (any split; saved per brain)
 Start: reset + WARMUP_STEPS zero-torque steps, then 97 policy steps. Score: can-goal distance averaged over the last
 `score_last` frames. A: the brain sees the true state. B: it sees reader v4's estimate of the real frames. The can's TRUE
-position is scored in both. Saves outputs/step8/{brain}.npz: true states of A and B, plus B's frames for the first seeds (videos).
+position is scored in both. Saves outputs/headline_before/{brain}.npz: true states of A and B, plus B's frames for the first seeds (videos).
 Sanity checks: the start frames equal the ones ranking C used, and replaying one episode gives identical states.
 """
 import argparse
@@ -47,7 +47,7 @@ def last_distance(states: np.ndarray, last: int) -> np.ndarray:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--config", required=True); p.add_argument("--brains", nargs="+"); p.add_argument("--out", default="outputs/step8")
+    p.add_argument("--config", required=True); p.add_argument("--brains", nargs="+"); p.add_argument("--out", default="outputs/headline_before")
     args = p.parse_args()
     cfg = yaml.safe_load(open(args.config)); pool_cfg = yaml.safe_load(open(cfg["pool_config"]))
     torch.set_num_threads(1)

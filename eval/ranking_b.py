@@ -1,6 +1,6 @@
-"""Step 4d: ranking B. Every brain plays the 50 eval seeds in the REAL simulator, but sees only the state reader's estimates.
+"""Ranking B. Every brain plays the 50 eval seeds in the REAL simulator, but sees only the state reader's estimates.
 
-Run:  python -m eval.ranking_b --config configs/ranking_b.yaml [--n-seeds N]     (reader v2: configs/ranking_b_v2.yaml)
+Run:  python -m eval.ranking_b --config configs/eval/ranking_b.yaml [--n-seeds N]     (reader v2: configs/eval/ranking_b_v2.yaml)
 Loop per step:  real sim -> frame -> reader(last few frames) -> 23 estimated numbers -> brain -> action -> real sim.
 The score is still the TRUE final object-goal distance, so B vs A measures what seeing through the camera costs.
 Sanity checks:

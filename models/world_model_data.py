@@ -1,13 +1,13 @@
-"""Step 5: world-model training examples. One example = the last 4 frames + the last 4 actions -> the NEXT frame.
+"""World-model training examples. One example = the last 4 frames + the last 4 actions -> the NEXT frame.
 
-Run:  python -m models.world_model_data --config configs/world_model_v1.yaml [--limit 3]
+Run:  python -m models.world_model_data --config configs/world_model/world_model_v1.yaml [--limit 3]
 Episode file format (data/record.py): frames (101, 64, 64, 3) uint8, frame t is seen BEFORE action t;
 actions (100, 7). So action t turns frame t into frame t+1, and every episode gives 100 examples (t = 0..99):
     context = frames t-3 .. t  (oldest first)   actions = actions t-3 .. t   target = frame t+1
-Before step 3 there is not enough history: frame 0 repeats and the missing actions are zeros (the arm had not been
+Before frame 3 there is not enough history: frame 0 repeats and the missing actions are zeros (the arm had not been
 pushed yet), so a dream can start straight after a reset. Frames stay uint8 here; scaling to [-1, 1] is the
 model's job. Train/val split comes from each folder's episodes.csv (split by episode, never by frame).
-Two views (Step 6, DECISIONS 2026-12-18): with zoom folders (data/render_zoom.py, same file names, `frames_zoom`),
+Two views: with zoom folders (data/render_zoom.py, same file names, `frames_zoom`),
 every frame becomes 6 channels = recorded view (RGB) + fixed zoomed view of the can and goal (RGB).
 Sanity checks: shapes and dtypes, target == frame t+1, padding at t = 0, an image grid of examples.
 """

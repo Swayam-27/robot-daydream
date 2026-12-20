@@ -1,6 +1,6 @@
-"""Step 7: everything ranking C needs on Kaggle, as a few files under 10 MB (browser upload limit).
+"""Everything ranking C needs on Kaggle, as a few files under 10 MB (browser upload limit).
 
-Pack (laptop):   python -m data.ranking_c_kit pack --config configs/ranking_c.yaml --out outputs/ranking_c_kit
+Pack (laptop):   python -m data.ranking_c_kit pack --config configs/eval/ranking_c.yaml --out outputs/ranking_c_kit
 Unpack (Kaggle): python -m data.ranking_c_kit unpack --src /kaggle/input --root .      (puts every file at its usual repo path)
 Inside: 50 x 4 real start frames rendered on the laptop (Kaggle's renderer differs), the pool's SAC checkpoints, reader v4,
 and the world model's weights without the optimiser state. Packed as one tar cut into .npy pieces: Kaggle would unzip .zip files.
@@ -59,7 +59,7 @@ def unpack(src: Path, root: Path) -> None:
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("mode", choices=["pack", "unpack"])
-    p.add_argument("--config", default="configs/ranking_c.yaml")
+    p.add_argument("--config", default="configs/eval/ranking_c.yaml")
     p.add_argument("--out", default="outputs/ranking_c_kit")
     p.add_argument("--src", default="/kaggle/input")
     p.add_argument("--root", default=".")

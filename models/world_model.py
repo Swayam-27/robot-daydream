@@ -1,15 +1,15 @@
-"""Step 5: the world model. A diffusion denoiser that draws frame t+1 from frames t-3..t and actions t-3..t.
+"""The world model. A diffusion denoiser that draws frame t+1 from frames t-3..t and actions t-3..t.
 
 Adapted from DIAMOND (github.com/eloialonso/diamond, src/models/diffusion/{inner_model,denoiser,diffusion_sampler}.py,
-MIT, see models/DIAMOND_LICENSE). Same EDM maths and U-Net; two changes (DECISIONS 2026-11-21):
+MIT, see models/DIAMOND_LICENSE). Same EDM maths and U-Net; two changes:
   1. actions: Pusher has 7 continuous torques, so the last 4 actions (28 numbers) go through a small MLP
      instead of DIAMOND's nn.Embedding lookup table for discrete Atari buttons;
   2. context noise augmentation (GameNGen): in training the 4 past frames get random noise of strength
      aug in [0, aug_max], and aug is one more hint, so the model learns not to trust its context blindly.
 Frames come in as uint8 (B, 4, C, 64, 64) / (B, C, 64, 64) and are scaled to [-1, 1] here, and only here.
-C = model.image_channels: 3 (one camera) or 6 (recorded view + zoomed view of the can, DECISIONS 2026-12-18).
+C = model.image_channels: 3 (one camera) or 6 (recorded view + zoomed view of the can).
 
-Self-test:  python -m models.world_model --config configs/world_model_v1.yaml
+Self-test:  python -m models.world_model --config configs/world_model/world_model_v1.yaml
 """
 import argparse
 import time

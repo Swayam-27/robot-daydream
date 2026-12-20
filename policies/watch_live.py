@@ -17,7 +17,7 @@ from policies.pool import build_pool
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/pool.yaml")
+    parser.add_argument("--config", default="configs/policies/pool.yaml")
     parser.add_argument("--name", default="sac_960k", help="a policy name from the config")
     parser.add_argument("--episodes", type=int, default=5)
     parser.add_argument("--first-seed", type=int, default=0, help="index into TRAIN_SEEDS")

@@ -1,16 +1,16 @@
-"""Step 6: replay validation episodes inside the dream and measure how fast it drifts from reality.
+"""Replay validation episodes inside the dream and measure how fast it drifts from reality.
 
-Run:  python -m eval.dream --config configs/dream_v1.yaml [--limit 8]      (GPU if there is one; Kaggle: notebooks/step6_dream.ipynb)
+Run:  python -m eval.dream --config configs/eval/dream_v1.yaml [--limit 8]      (GPU if there is one; Kaggle: notebooks/3_world_model.ipynb)
 The world model gets the first real_start_frames real frames of an episode, then draws every later frame from its
-OWN earlier drawings plus the episode's recorded actions (actions are replayed, nobody reacts to the dream yet; that
-is Step 7). Frame t+1 = model(frames t-3..t, actions t-3..t), with frame 0 repeated / zero actions before step 3,
+OWN earlier drawings plus the episode's recorded actions (actions are replayed, nobody reacts to the dream; that
+is eval/ranking_c.py). Frame t+1 = model(frames t-3..t, actions t-3..t), with frame 0 repeated / zero actions before frame 3,
 exactly as in training. At every step: PSNR of dreamed vs real frame (higher = closer, identical = infinite),
 next to a "frozen" baseline that just repeats the last real frame forever: a dream that is not clearly above the
 frozen line has stopped moving the arm. Outputs: per-step CSV, drift chart, side-by-side GIFs (real | dream), and
 dreams.npz (dreamed + real frames, true states) for eval/dream_tracking.py.
 With swap_actions, every episode is also dreamed from the same start with the NEXT picked episode's actions (always
 another brain, see pick_episodes): dreams_swapped.npz, for eval/action_test.py, which simulates the truth on the laptop.
-Two-view models (6 channels, DECISIONS 2026-12-18): zoom_data_dirs gives the zoomed view; both views are dreamed
+Two-view models (6 channels): zoom_data_dirs gives the zoomed view; both views are dreamed
 together, and saved apart: `dreamed`/`real` stay the recorded view (so every later script works unchanged; PSNR and
 the drift chart are on it), `dreamed_zoom`/`real_zoom` hold the zoomed view.
 """
@@ -54,7 +54,7 @@ def load_val_episodes(dirs: list[Path], zoom_dirs: list[Path] | None = None
 
 def pick_episodes(brains: list[str], n: int, seed: int) -> np.ndarray:
     """n episode numbers in round-robin order over the brains (shuffled inside each brain), so that even the first
-    few cover every brain. Sorting the picks put the 8 first tests all on sac_960k (DECISIONS 2026-11-24)."""
+    few cover every brain."""
     rng = np.random.default_rng(seed)
     queues = [list(rng.permutation(np.flatnonzero(np.array(brains) == b))) for b in sorted(set(brains))]
     order = [q[i] for i in range(max(map(len, queues))) for q in queues if i < len(q)]

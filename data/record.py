@@ -1,6 +1,6 @@
-"""Step 3: record the world-model dataset: frames, actions and true states from many brains (training seeds only).
+"""Record the world-model dataset: frames, actions and true states from many brains (training seeds only).
 
-Run:  python -m data.record --config configs/dataset.yaml [--limit 10]
+Run:  python -m data.record --config configs/data/dataset.yaml [--limit 10]
 One file per episode, ep_XXXXX.npz:
     frames  (101, 64, 64, 3) uint8    frame t = what the camera sees BEFORE action t (frame 0 = after reset)
     actions (100, 7)         float32  the torques actually applied (already clipped)

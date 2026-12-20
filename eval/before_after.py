@@ -1,6 +1,6 @@
-"""Step 9: did the fix help the headline number? Before and after on the same brains, seeds and dream noise.
+"""Did the fix help the headline number? Before and after on the same brains, seeds and dream noise.
 
-Run:  python -m eval.before_after      (after eval/headline.py for both: --out outputs/step8 and --out outputs/step9)
+Run:  python -m eval.before_after      (after eval/headline.py for both: --out outputs/headline_before and --out outputs/headline_after)
 Reads the two per_seed.csv files. The 95% range of the CHANGE resamples the seeds once and scores both dreams on that same
 resample (paired), so luck with easy or hard start positions cancels out. Saves before_after.csv and before_after.png.
 """
@@ -18,7 +18,7 @@ from eval.headline import HELD_OUT, TYPES, spearman  # noqa: E402
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--before", default="outputs/step8"); p.add_argument("--after", default="outputs/step9")
+    p.add_argument("--before", default="outputs/headline_before"); p.add_argument("--after", default="outputs/headline_after")
     p.add_argument("--boot", type=int, default=2000)
     a = p.parse_args()
     runs = {k: pd.read_csv(Path(d) / "per_seed.csv") for k, d in (("before", a.before), ("after", a.after))}

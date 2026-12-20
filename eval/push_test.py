@@ -1,4 +1,4 @@
-"""Step 6 diagnosis: does the model know PUSHING? Start dreams from 4 REAL frames in the middle of a push.
+"""Mid-push diagnosis: does the model know PUSHING? Start dreams from 4 REAL frames in the middle of a push.
 
 Run:  python -m eval.push_test --checkpoint outputs/world_model_v1_noaug_long/best.pt --dreams outputs/dream_v1_noaug_zoom/dreams.npz
 Starting mid-push removes the arm's drift: arm and can are in the right place. If the dreamed can then moves, the model

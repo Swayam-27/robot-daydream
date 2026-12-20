@@ -1,4 +1,4 @@
-"""Step 10: the Gradio demo (Hugging Face Spaces, free CPU). Shows stored videos and scores; runs no model.
+"""The Gradio demo (Hugging Face Spaces, free CPU). Shows stored videos and scores; runs no model.
 
 Run:  cd demo && ../.venv-demo/Scripts/python app.py      (after demo/build_assets.py)
 """

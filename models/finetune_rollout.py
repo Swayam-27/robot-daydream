@@ -1,6 +1,6 @@
-"""Step 9: teach the world model to recover from its OWN mistakes (the idea behind Self Forcing / DAgger, for frames).
+"""Teach the world model to recover from its OWN mistakes (the idea behind Self Forcing / DAgger, for frames).
 
-Run:  python -m models.finetune_rollout --config configs/world_model_v1_rollout.yaml [--data-dir DIR] [--extra-data-dir DIR]
+Run:  python -m models.finetune_rollout --config configs/world_model/world_model_v1_rollout.yaml [--data-dir DIR] [--extra-data-dir DIR]
       [--limit N --max-steps N --batch-size N --rollouts N --eval-every N]   (quick laptop test)
 Normal training only ever shows real context frames, but in a dream the context is the model's own drawings. So:
   1. roll out: from 4 real frames, dream `rollout.length` frames with the recorded actions (no gradients);

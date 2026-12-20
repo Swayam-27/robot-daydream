@@ -1,9 +1,9 @@
-"""Step 8: the headline experiment. Does the dream rank the brains like the real simulator does?
+"""The headline experiment. Does the dream rank the brains like the real simulator does?
 
-Run:  python -m eval.headline --config configs/ranking_c.yaml      (after eval/rescore_ab.py; ranking C from eval/ranking_c.py)
+Run:  python -m eval.headline --config configs/eval/ranking_c.yaml      (after eval/rescore_ab.py; ranking C from eval/ranking_c.py)
 A = real simulator, true state | B = real simulator, reader's eyes | C = dream, reader's eyes. Same warm start, same 97 policy
 steps, same score (mean can-goal distance over the last 5 frames), so A -> B is the reader's cost and B -> C the dream's cost.
-Saves outputs/step8/{headline.csv, per_seed.csv, correlations.csv, failures.csv, headline.png, failures.png, *.gif}.
+Saves outputs/headline_before/{headline.csv, per_seed.csv, correlations.csv, failures.csv, headline.png, failures.png, *.gif}.
 Every failure type is decided by fixed rules on the (brain, seed) pair, comparing the dream with the same brain and eyes in reality (B):
   can lost       no can pixel in any of the last 5 dream frames (the score is the reader's guess)
   push too weak  reality brings the can > 3 cm closer, the dream less than half of that
@@ -26,7 +26,7 @@ from eval.dream_tracking import can_missing  # noqa: E402
 from eval.ranking_c import dream_distance  # noqa: E402
 from eval.rescore_ab import last_distance  # noqa: E402
 
-HELD_OUT = ("sac_400k", "sac_960k_n0.8")      # never in any recorded data (DECISIONS 2026-11-06)
+HELD_OUT = ("sac_400k", "sac_960k_n0.8")      # never in any recorded data
 TYPES = ["can lost", "push too weak", "pushed away", "roughly right"]
 CM = 3.0
 
@@ -44,8 +44,8 @@ def failure_type(start: np.ndarray, b: np.ndarray, c: np.ndarray, lost: np.ndarr
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--config", required=True); p.add_argument("--dreams", default="outputs/ranking_c_kaggle/ranking_c")
-    p.add_argument("--out", default="outputs/step8"); p.add_argument("--boot", type=int, default=2000)
+    p.add_argument("--config", required=True); p.add_argument("--dreams", default="outputs/ranking_c")
+    p.add_argument("--out", default="outputs/headline_before"); p.add_argument("--boot", type=int, default=2000)
     args = p.parse_args()
     cfg = yaml.safe_load(open(args.config)); n_last, out, dreams = cfg["score_last"], Path(args.out), Path(args.dreams)
     names = [c["name"] for c in yaml.safe_load(open(cfg["pool_config"]))["pool"]]

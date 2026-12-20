@@ -1,6 +1,6 @@
-"""Step 6: dream tracking split by brain. Which brains' episodes does the dream get wrong?
+"""Dream tracking split by brain. Which brains' episodes does the dream get wrong?
 
-Run:  python -m eval.dream_per_brain --config configs/dream_v1_noaug.yaml      (after eval/dream.py wrote dreams.npz)
+Run:  python -m eval.dream_per_brain --config configs/eval/dream_v1_noaug.yaml      (after eval/dream.py wrote dreams.npz)
 Same measurements as eval/dream_tracking.py (reader v4 on real and dream frames vs the true state, can-visible
 check), but averaged per brain at frame 100, the frame the rankings score. Saves per_brain.csv next to dreams.npz.
 """

@@ -1,6 +1,6 @@
-"""Step 4b: train the state reader on the recorded episodes, keep the best checkpoint, report errors per group.
+"""Train the state reader on the recorded episodes, keep the best checkpoint, report errors per group.
 
-Run:  python -m models.train_reader --config configs/reader.yaml [--data-dir DIR] [--extra-data-dir DIR] [--limit N]
+Run:  python -m models.train_reader --config configs/reader/reader.yaml [--data-dir DIR] [--extra-data-dir DIR] [--limit N]
 Extra data folders (config extra_data_dirs, reader v4: the DAgger episodes) are joined split by split.
 One example = the last n_frames frames up to t stacked -> state t, for t = 0..100 of every episode (before the episode
 has enough frames, frame 0 repeats, exactly what the reader will see right after a reset). Train/val split comes from episodes.csv (split by episode, never by frame).

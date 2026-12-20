@@ -1,6 +1,6 @@
-"""Step 6: where are the can and the fingertip in the dream? Read them off the frames with reader v4.
+"""Where are the can and the fingertip in the dream? Read them off the frames with reader v4.
 
-Run:  python -m eval.dream_tracking --config configs/dream_v1.yaml      (after eval/dream.py wrote dreams.npz)
+Run:  python -m eval.dream_tracking --config configs/eval/dream_v1.yaml      (after eval/dream.py wrote dreams.npz)
 The reader turns frames into positions. Run it on the REAL frames (its own error: the floor) and on the DREAM
 frames, and compare both with the true states. Dream error far above the floor = the dream put the can or the arm
 in the wrong place. Same actions are replayed in both, so a perfect world model would match

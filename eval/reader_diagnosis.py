@@ -1,6 +1,6 @@
-"""Step 4 diagnosis: which of the reader's numbers breaks a brain? Runs on TRAINING seeds only.
+"""Reader diagnosis: which of the reader's numbers breaks a brain? Runs on TRAINING seeds only.
 
-Run:  python -m eval.reader_diagnosis --config configs/ranking_b.yaml
+Run:  python -m eval.reader_diagnosis --config configs/eval/ranking_b.yaml
 One brain plays the same training seeds under several conditions. Each step it sees the TRUE state, except the chosen
 group(s) of numbers, which come from the reader instead:
     true          nothing from the reader (should match the brain's normal score)

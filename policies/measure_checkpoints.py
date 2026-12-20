@@ -1,4 +1,4 @@
-"""Measure how well every checkpoint of a SAC run actually PUSHES the can (Step 2, before building the pool).
+"""Measure how well every checkpoint of a SAC run actually PUSHES the can (before building the pool).
 
 Run:  python -m policies.measure_checkpoints --run outputs/sac_pusher
 Plays each checkpoint deterministically on the same N TRAINING seeds (no rendering) and records the

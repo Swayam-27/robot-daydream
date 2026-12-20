@@ -1,6 +1,6 @@
-"""Step 2a: train SAC on Pusher's 23-number state, saving checkpoints along the way.
+"""Train SAC on Pusher's 23-number state, saving checkpoints along the way.
 
-Run (Kaggle CPU):  python -m policies.train_sac --config configs/sac_pusher.yaml
+Run (Kaggle CPU):  python -m policies.train_sac --config configs/policies/sac_pusher.yaml
 Outputs in out_dir: ckpts/sac_<steps>_steps.zip, sac_final.zip, monitor.csv, learning_curve.png
 """
 import argparse

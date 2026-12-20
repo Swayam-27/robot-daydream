@@ -1,4 +1,4 @@
-"""Step 6: one figure comparing dream settings over 100 frames (the drift chart).
+"""One figure comparing dream settings over 100 frames (the drift chart).
 
 Run:  python -m eval.compare_dreams      (after eval/dream_tracking.py has run for each setting)
 Reads drift.csv, tracking.csv and can_missing.csv that each dream folder already holds; settings without

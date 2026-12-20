@@ -1,8 +1,8 @@
-"""Step 4: the state reader. The last few camera frames, stacked -> the 23-number Pusher observation.
+"""The state reader. The last few camera frames, stacked -> the 23-number Pusher observation.
 
 In the dream there is no true state, only pictures, so this network is the policies' eyes.
 Frames arrive as uint8 (batch, 3 * n_frames, 64, 64) = the last n_frames frames (oldest first) stacked on the channel axis;
-scaling to [-1, 1] happens in forward(). v1 used n_frames = 2, v2 uses 3 (see DECISIONS.md).
+scaling to [-1, 1] happens in forward(). n_frames is set in the config (2 in the final reader).
 The network predicts NORMALISED states; ReaderBundle undoes the normalisation so callers get real units.
 """
 import numpy as np
@@ -22,7 +22,7 @@ def conv_block(c_in: int, c_out: int) -> nn.Sequential:
 
 
 class Reader(nn.Module):
-    """Swayam's reader CNN: 3 conv blocks -> 1x1 conv bottleneck -> flatten (keeps positions) -> dense head."""
+    """Reader CNN: 3 conv blocks -> 1x1 conv bottleneck -> flatten (keeps positions) -> dense head."""
 
     def __init__(self, n_out: int = OBS_DIM, n_frames: int = 2) -> None:
         super().__init__()

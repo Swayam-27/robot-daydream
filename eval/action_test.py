@@ -1,6 +1,6 @@
-"""Step 6: does the dream OBEY the actions, or just draw plausible motion?  (laptop: simulator + reader, no dreaming)
+"""Does the dream OBEY the actions, or just draw plausible motion?  (laptop: simulator + reader, no dreaming)
 
-Run:  python -m eval.action_test --config configs/dream_v1.yaml      (after eval/dream.py with swap_actions: true)
+Run:  python -m eval.action_test --config configs/eval/dream_v1.yaml      (after eval/dream.py with swap_actions: true)
 eval/dream.py dreamed every start frame twice: with its own recorded actions A, and with actions B taken from an
 episode of ANOTHER brain. Here the simulator replays B from the same seed (all rendering stays on the laptop) and
 reader v4 reads positions off every frame. If the dream obeys, dream B goes where real B goes, NOT where dream A went.

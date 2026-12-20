@@ -1,4 +1,4 @@
-"""Step 10: make the demo's videos and score table from the stored episodes (laptop; nothing is simulated or dreamed here).
+"""Make the demo's videos and score table from the stored episodes (laptop; nothing is simulated or dreamed here).
 
 Run:  .venv-demo/Scripts/python -m demo.build_assets
 One video per (policy, start): real simulator | dream before the fix | dream after it, all with the same policy, start and
@@ -14,8 +14,8 @@ import pandas as pd
 from PIL import Image, ImageDraw, ImageFont
 
 OUT, STARTS, SIZE, GAP, BAR, FPS = Path("demo"), 10, 256, 8, 32, 12
-PANELS = {"Real simulator": ("outputs/step9", "frames_b"), "Dream before the fix": ("outputs/ranking_c_kaggle/ranking_c", "frames"),
-          "Dream after the fix": ("outputs/ranking_c_step9", "frames")}
+PANELS = {"Real simulator": ("outputs/headline_after", "frames_b"), "Dream before the fix": ("outputs/ranking_c", "frames"),
+          "Dream after the fix": ("outputs/ranking_c_finetuned", "frames")}
 
 
 def title_bar(width: int) -> np.ndarray:
@@ -28,7 +28,7 @@ def title_bar(width: int) -> np.ndarray:
 
 def main() -> None:
     (OUT / "videos").mkdir(exist_ok=True)
-    after, before = (pd.read_csv(f"outputs/{d}/per_seed.csv") for d in ("step9", "step8"))
+    after, before = (pd.read_csv(f"outputs/{d}/per_seed.csv") for d in ("headline_after", "headline_before"))
     assert (after[["name", "seed"]] == before[["name", "seed"]]).all().all()
     scores = after.rename(columns={"C_cm": "dream_after_cm", "B_cm": "real_cm", "A_cm": "real_true_state_cm"}).drop(columns="type")
     scores["dream_before_cm"] = before["C_cm"]

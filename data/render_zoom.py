@@ -4,7 +4,7 @@ For every episode: reset the simulator to its seed, aim the camera, replay the s
 frames as <out>/<same file name> with one array, `frames_zoom` (101, 64, 64, 3) uint8. The replay must reproduce the
 recorded states (checked on every episode). Files already done are skipped, so the job can be stopped and restarted.
 
-Run: python -m data.render_zoom --config configs/render_zoom.yaml [--limit N]
+Run: python -m data.render_zoom --config configs/data/render_zoom.yaml [--limit N]
 """
 from __future__ import annotations
 

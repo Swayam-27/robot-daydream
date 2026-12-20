@@ -1,11 +1,11 @@
-"""Step 5 done-check: are the world model's one-step predictions right when the arm pushes the can?
+"""Contact check: are the world model's one-step predictions right when the arm pushes the can?
 
-Run:  python -m eval.contact_check --config configs/contact_check_v1.yaml
+Run:  python -m eval.contact_check --config configs/eval/contact_check_v1.yaml
 Uses the TRUE states stored with every validation episode to find contact steps (the can moves more than contact_mm
 between frame t and t+1, which only happens while it is being pushed) and still steps (the can does not move).
 For n_examples of each, the model draws frame t+1 (3 sampling steps, fixed seed) and we measure the error on the
 moving pixels, next to "copy the last frame". If contact is much worse than still, the model has not learned
-pushing yet (BUILD_GUIDE Step 5 'Watch out'). Also saves a grid of the contact steps where the can moved most.
+pushing yet. Also saves a grid of the contact steps where the can moved most.
 """
 import argparse
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Play one episode with a trained SAC checkpoint and save it as a GIF (sanity check for Step 2).
+"""Play one episode with a trained SAC checkpoint and save it as a GIF (sanity check).
 
 Run:  python -m policies.watch_policy --ckpt outputs/sac_pusher/sac_final.zip
 Uses a TRAINING seed: eval seeds are only for scoring, never for looking/tuning.

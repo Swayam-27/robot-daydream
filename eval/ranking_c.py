@@ -1,9 +1,9 @@
-"""Step 7: ranking C. Every brain plays the 50 eval seeds INSIDE the dream; the simulator only gives the 4 start frames.
+"""Ranking C. Every brain plays the 50 eval seeds INSIDE the dream; the simulator only gives the 4 start frames.
 
-Run:  python -m eval.ranking_c --config configs/ranking_c.yaml --brains sac_960k random     (any split; finished brains are skipped)
-      python -m eval.ranking_c --config configs/ranking_c.yaml --check sac_960k             (replay a brain: must be identical)
-      python -m eval.ranking_c --config configs/ranking_c.yaml --score                      (table from the saved dreams)
-Kaggle GPU: notebooks/step7_ranking_c.ipynb (adds --start-frames: no rendering there).
+Run:  python -m eval.ranking_c --config configs/eval/ranking_c.yaml --brains sac_960k random     (any split; finished brains are skipped)
+      python -m eval.ranking_c --config configs/eval/ranking_c.yaml --check sac_960k             (replay a brain: must be identical)
+      python -m eval.ranking_c --config configs/eval/ranking_c.yaml --score                      (table from the saved dreams)
+Kaggle GPU: notebooks/5_rank_policies.ipynb (adds --start-frames: no rendering there).
 Test: add --train-seeds 8 --out-dir <scratch>   (TRAIN_SEEDS, so nothing is tried out on the exam)
 Loop per step:  last 2 dream frames -> reader -> 23 estimated numbers -> brain -> action -> world model -> next dream frame.
 Start: reset + WARMUP_STEPS zero-torque steps in the real simulator = 4 real frames, the same for every brain.
@@ -96,7 +96,7 @@ def score(out: Path, cfg: dict, names: list[str], seeds: list[int], save: bool) 
     print(f"yardstick: if the can never moved, every brain would score {start:.3f} m")
     if save:
         rho = spearman(list(a.sort_values("rank").index), list(table["name"]))
-        print(f"preliminary Spearman(A, C) = {rho:.3f}  (Step 8 rescores A and B with the same warm-up and adds a 95% range)")
+        print(f"preliminary Spearman(A, C) = {rho:.3f}  (eval/headline.py rescores A and B with the same warm-up and adds a 95% range)")
 
 
 def main() -> None:

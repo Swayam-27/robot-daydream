@@ -1,6 +1,6 @@
-"""Step 2c: the sealed exam. Score every pool policy on the 50 EVAL_SEEDS in the real simulator -> ranking A.
+"""The sealed exam. Score every pool policy on the 50 EVAL_SEEDS in the real simulator -> ranking A.
 
-Run:  python -m policies.score --config configs/pool.yaml
+Run:  python -m policies.score --config configs/policies/pool.yaml
 Saves in scores_dir:
     real_scores_per_seed.csv  every policy x every eval seed (final object-goal distance)
     real_scores.csv           mean final distance, rank and success rate per policy: RANKING A, the ground truth

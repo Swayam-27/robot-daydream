@@ -1,6 +1,6 @@
-"""Step 4, reader v4 data (DAgger round 1): brains play through the reader's eyes, and we film it with the TRUE state.
+"""DAgger data for the state reader: brains play through the reader's eyes, and we film it with the TRUE state.
 
-Run:  python -m data.record_dagger --config configs/dagger.yaml [--limit 7]
+Run:  python -m data.record_dagger --config configs/data/dagger.yaml [--limit 7]
 Why: the reader only ever saw poses reached by brains that read the TRUE state. Driven by its own estimates, the arm
 reaches poses it never saw, its errors grow and snowball. Here the brain acts on the reader's estimate (exactly as in
 ranking B), but every frame is saved together with the true state, so retraining teaches the reader those poses.
@@ -55,7 +55,7 @@ def main() -> None:
     pool_cfg = yaml.safe_load(open(cfg["pool_config"]))
     torch.set_num_threads(1)                      # one small image at a time; also keeps the run deterministic
 
-    plan = plan_episodes(cfg)                     # same planner as Step 3: unique training seeds, split by episode
+    plan = plan_episodes(cfg)                     # same planner as data/record.py: unique training seeds, split by episode
     if args.limit:
         plan = plan.groupby("brain").head(max(1, args.limit // len(cfg["episodes"])))
     entries = [c for c in pool_cfg["pool"] if c["name"] in cfg["episodes"]]

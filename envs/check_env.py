@@ -1,4 +1,4 @@
-"""Step 1 sanity check: shapes, seed repeatability, and a GIF of one random episode.
+"""Environment sanity check: shapes, seed repeatability, and a GIF of one random episode.
 
 Run from the project folder:  python -m envs.check_env
 """

@@ -1,6 +1,6 @@
-"""Step 2d: a picture sheet for choosing the success threshold ("is the can on the goal?") by eye.
+"""A picture sheet for choosing the success threshold ("is the can on the goal?") by eye.
 
-Run:  python -m policies.pass_mark_sheet --config configs/pool.yaml
+Run:  python -m policies.pass_mark_sheet --config configs/policies/pool.yaml
 Plays the pool brains on TRAINING seeds, keeps each episode's final frame + final can-to-goal distance,
 and saves a grid: one row per target distance, columns = real episodes that ended closest to it.
 Frames are rendered at 256x256 for viewing only (the dataset stays 64x64).
@@ -34,7 +34,7 @@ def final_frames(pool: list, seeds: list[int], env: PusherEnv) -> list[tuple[flo
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/pool.yaml")
+    parser.add_argument("--config", default="configs/policies/pool.yaml")
     parser.add_argument("--n-seeds", type=int, default=30)
     parser.add_argument("--targets", type=float, nargs="*", default=[0.02, 0.04, 0.06, 0.08, 0.10, 0.14])
     parser.add_argument("--per-row", type=int, default=4)

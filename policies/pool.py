@@ -1,9 +1,9 @@
-"""Step 2b: the policy pool, i.e. the "class" of robot brains we rank.
+"""The policy pool, i.e. the "class" of robot brains we rank.
 
 Every brain has the same two buttons, so scoring code and (later) the dream never care which kind it is:
     reset(seed)  - a new episode starts from this start position
     act(state)   - return 7 joint torques
-Run:  python -m policies.pool --config configs/pool.yaml
+Run:  python -m policies.pool --config configs/policies/pool.yaml
 Screens every candidate on TRAINING seeds and flags near-ties, so the final pool is chosen before the exam.
 """
 import argparse

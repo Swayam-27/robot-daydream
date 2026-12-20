@@ -1,0 +1,13 @@
+# Record EXTRA pushing episodes on new TRAINING seeds (laptop).
+# Run:    python -m data.record --config configs/data/dataset_push.yaml
+# Check:  python -m data.playback --config configs/data/dataset_push.yaml
+pool_config: configs/policies/pool.yaml     # brain definitions + checkpoint folder
+held_out: [sac_400k, sac_960k_n0.8]  # still never recorded
+episodes:                          # the brains that push the can most (and lose it most in dreams); 999 in total
+  sac_960k: 250
+  sac_600k: 250
+  sac_960k_n0.6: 250
+  sac_260k: 249                    # 249, not 250: Kaggle allows 1,000 files per dataset (999 episodes + episodes.csv)
+first_seed_index: 3150             # TRAIN_SEEDS[3150...]: main used [100, 2100), DAgger [2100, 3150), so every start is new
+val_fraction: 0.0                  # all TRAIN: validation and the 100 test dreams stay unchanged
+out_dir: outputs/dataset_push      # ep_00000.npz ... + episodes.csv (zipped and uploaded as a 3rd Kaggle dataset, name contains 'push')

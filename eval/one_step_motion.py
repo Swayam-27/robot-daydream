@@ -1,4 +1,4 @@
-"""Step 6 diagnosis: given REAL context frames, how much of the true movement does the model draw in ONE step?
+"""One-step diagnosis: given REAL context frames, how much of the true movement does the model draw in ONE step?
 
 Run:  python -m eval.one_step_motion --checkpoint outputs/world_model_v1_noaug/best.pt --dreams outputs/dream_v1_noaug_zoom/dreams.npz
 1 = all of the true pixel change is drawn, 0 = the model copies the last frame. If this is low, a dream freezes

@@ -1,6 +1,6 @@
-"""Step 7: what does each brain DO inside its dreams, and where does its score come from?
+"""What does each brain DO inside its dreams, and where does its score come from?
 
-Run:  python -m eval.dream_behaviour --config configs/ranking_c.yaml [--dir outputs/ranking_c]     (after eval/ranking_c.py)
+Run:  python -m eval.dream_behaviour --config configs/eval/ranking_c.yaml [--dir outputs/ranking_c]     (after eval/ranking_c.py)
 Everything in the dream is read by reader v4; 'real' is ranking A's per-seed result. Distances in cm, means over the seeds.
   start      true can-goal distance when the brain takes over (if the can never moved, this would be the score)
   real/dream final can-goal distance in the simulator / in the dream (last 5 frames)

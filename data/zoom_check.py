@@ -1,4 +1,4 @@
-"""Zoom-camera check (Step 6): with a closer camera, is the can's push easier to see?
+"""Zoom-camera check: with a closer camera, is the can's push easier to see?
 
 Replays recorded VALIDATION episodes from their seed (replay is exact, see data/playback.py) and renders every frame
 again with each zoomed view from the config. Measures, per view:
@@ -7,7 +7,7 @@ again with each zoomed view from the config. Measures, per view:
   - the can's size in pixels, and how often the can and the goal are in the picture.
 Saves one GIF per episode: recorded 64x64 view | each zoomed view.
 
-Run: python -m data.zoom_check --config configs/zoom_check.yaml
+Run: python -m data.zoom_check --config configs/data/zoom_check.yaml
 """
 from __future__ import annotations
 

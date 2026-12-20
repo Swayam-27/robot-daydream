@@ -2,7 +2,7 @@
 
 Source: https://github.com/eloialonso/diamond  src/models/blocks.py  (commit 5bcd159)
 License: MIT, Copyright (c) 2024 Eloi Alonso. The full license text is in models/DIAMOND_LICENSE.
-Why copied (DECISIONS 2026-11-21): plain PyTorch, no dependency on DIAMOND's Hydra/Atari setup; our own
+Why copied: plain PyTorch, no dependency on DIAMOND's Hydra/Atari setup; our own
 denoiser and data code sit on top. Key pieces: AdaGroupNorm (hints scale/shift every block), FourierFeatures
 (noise level -> vector), UNet (down 64->32->16->8, back up, skip connections).
 """

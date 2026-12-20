@@ -1,8 +1,8 @@
-"""Make GIFs + final distances for several checkpoints of one SAC run (Step 2 sanity check).
+"""Make GIFs + final distances for several checkpoints of one SAC run (sanity check).
 
 Run:  python -m policies.watch_checkpoints --run outputs/sac_pusher
 Each checkpoint is played in its own process with OSMesa rendering: on Kaggle CPU, EGL rendering
-crashes once PyTorch is loaded in the same process (segfault / "free(): invalid size", 2026-11-05).
+crashes once PyTorch is loaded in the same process (segfault / "free(): invalid size").
 Needs:  apt-get install -y libosmesa6
 """
 import argparse
