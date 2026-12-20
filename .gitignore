@@ -15,7 +15,11 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .venv/
+.venv-demo/
 venv/
 
 # local Claude Code settings
 .claude/settings.local.json
+
+# demo videos: made by demo/build_assets.py, hosted on the Hugging Face Space
+demo/videos/

@@ -86,7 +86,7 @@ Tick boxes as work is finished. Step details are in `docs/BUILD_GUIDE.md`.
 - [x] Steps 6 to 8 rerun; before/after table · **Spearman(A, C) 0.58 -> 0.87 (95% 0.72 to 0.92)**, paired change +0.29 (+0.06 to +0.63); lost cans 141 -> 33 of 500; new weakness: the dream pushes too willingly for sac_100k (real 9th, dream 5th) (`results/before_after.png`)
 
 ## Step 10 · Ship (Dec 29 to Jan 4)
-- [ ] Gradio demo on Hugging Face Spaces
+- [ ] Gradio demo on Hugging Face Spaces · `demo/app.py` works on the laptop (2026-12-20): real, dream before and dream after side by side, 10 policies x 10 starts; left: upload to a Space
 - [ ] README written (result first) · first version done 2026-12-20; left: a friend reads it cold, add the demo link
 - [ ] Repo pinned, resume line added, LinkedIn post
 

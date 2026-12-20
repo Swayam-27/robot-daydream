@@ -1,6 +1,6 @@
 # Robot Arm World Model
 
-**Can a neural network that only watched videos of a robot arm tell you which robot policy is best?** Mostly, yes: its ranking of 10 policies matches the real simulator with a **Spearman correlation of 0.87** (95% range 0.72 to 0.92).
+**Can a neural network that learned only from videos and motor commands of a robot arm tell you which robot policy is best?** Mostly, yes: its ranking of 10 policies matches the real simulator with a **Spearman correlation of 0.87** (95% range 0.72 to 0.92).
 
 ![Real simulator on the left, the learned dream on the right](results/real_vs_dream_sac_960k.gif)
 
