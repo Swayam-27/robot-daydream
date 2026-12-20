@@ -1,6 +1,6 @@
 # Progress
 
-**Current step:** Step 9 · Fix one thing (Steps 7 and 8 done 2026-12-19)
+**Current step:** Step 10 · Ship (Step 9 done 2026-12-20: Spearman 0.58 -> 0.87)
 **Target:** resume-ready on 2027-01-04. Exams start Nov 30 (no project work during exams).
 
 Tick boxes as work is finished. Step details are in `docs/BUILD_GUIDE.md`.
@@ -83,8 +83,7 @@ Tick boxes as work is finished. Step details are in `docs/BUILD_GUIDE.md`.
 - [x] One targeted fix chosen and logged in DECISIONS.md · fine-tune the 12 h model on its own 12-frame dreams (`models/finetune_rollout.py`); `notebooks/step9_rollout.ipynb`
   - **First try, lr 1e-4 (2026-12-19): not passed.** Lost cans 42 -> 13 of 100, fingertip error at 100 23.4 -> 21.0 cm, action swap 26.0 cm, but mid-push share 0.60 (needed above 0.65), and the arm melts under wild actions (random brain). Eval seeds not played (DECISIONS)
   - **Second try, lr 1e-5 (2026-12-19):** only the learning rate changes, same pass criteria. **Result (2026-12-20): all numeric criteria pass.** Mid-push share 0.72 (needed above 0.65), lost cans 42 -> 12 of 100, action swap 22.8 cm, fingertip error at 100 23.4 -> 17.0 cm, can error 10.0 -> 6.5 cm (first model below frozen, 7.3). Wild actions still blur the arm (DECISIONS)
-  - **The "after" exam:** ranking C on the 50 eval seeds, once, ready in `notebooks/step9_ranking_c.ipynb`; not played yet
-- [ ] Steps 6 to 8 rerun; before/after table
+- [x] Steps 6 to 8 rerun; before/after table · **Spearman(A, C) 0.58 -> 0.87 (95% 0.72 to 0.92)**, paired change +0.29 (+0.06 to +0.63); lost cans 141 -> 33 of 500; new weakness: the dream pushes too willingly for sac_100k (real 9th, dream 5th) (`results/before_after.png`)
 
 ## Step 10 · Ship (Dec 29 to Jan 4)
 - [ ] Gradio demo on Hugging Face Spaces

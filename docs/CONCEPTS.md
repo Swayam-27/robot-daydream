@@ -124,6 +124,6 @@ After training, a robot moves by running the policy in the sense-decide-act loop
 
 ## Explaining it in 30 seconds
 
-> Testing robot software on real robots is slow and expensive. Companies like 1X now train a neural network to imagine the robot's world, and test in that imagination first. I built a small version: my model watches videos of a simulated robot arm pushing a can, and learns to predict what the camera will see next for any move. Then I let 10 robot brains of different skill play inside its imagination. If it ranks them in the same order as the real simulator, it's a trustworthy simulator. It reached a correlation of [X].
+> Testing robot software on real robots is slow and expensive. Companies like 1X now train a neural network to imagine the robot's world, and test in that imagination first. I built a small version: my model watches videos of a simulated robot arm pushing a can, and learns to predict what the camera will see next for any move. Then I let 10 robot brains of different skill play inside its imagination. If it ranks them in the same order as the real simulator, it's a trustworthy simulator. It first reached a rank correlation of 0.58; after I let the model practise on its own dreams, 0.87.
 
 Pattern: problem, idea, result; details only if asked.

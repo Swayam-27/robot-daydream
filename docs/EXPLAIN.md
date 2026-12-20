@@ -454,8 +454,13 @@ A driving student who only ever sat in a perfectly centred car panics when it dr
 
 **The second try:** the same practice with 10 times smaller steps (learning rate 1e-5). This one met every pass mark in numbers: the halfway push rose to 0.72, 12 cans lost, and the arm ends 17 cm from the truth instead of 23. Our reason for trying it was wrong, though: we thought big steps caused an early dip in single-step quality, and the dip came back anyway. A fix can work without your explanation being right, so test the explanation too.
 
+**The final exam, played once:** the dream's ranking now agrees with reality at **0.87, up from 0.58** (95% range 0.72 to 0.92). The top four brains are in exactly the right order, and the random brain is last, where it belongs.
+
+**The new mistake:** the dream has become too helpful. The weak brain `sac_100k` only taps the can in reality, but in the dream the can sticks to its hand and rides to the goal, so it ranks 5th instead of 9th. Fixing one failure can uncover another.
+
 | Piece | Real term | Where |
 | --- | --- | --- |
+| Same seeds before and after | Paired bootstrap of the change | `eval/before_after.py` |
 | Practising on your own mistakes | Exposure bias, rollout fine-tuning | `own_examples` in `models/finetune_rollout.py` |
 | Pass marks written first | Pre-registered criteria | DECISIONS, 2026-12-19 |
 | Same 100 dreams before and after | Paired comparison (McNemar test) | `eval/dream_tracking.py` |
