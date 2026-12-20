@@ -1,20 +1,14 @@
 # Kaggle notebooks
 
-Notebooks stay thin: they install, clone the repo and call scripts. All logic lives in `.py` files.
+The notebooks only clone this repo and call its scripts; all logic is in the `.py` files.
 
-First cell of every notebook:
+| Notebook | What it does | Runs on |
+| --- | --- | --- |
+| `1_policies_and_data` | Train the SAC policies, check the recorded episodes | CPU |
+| `2_state_reader` | Train the network that reads the robot's state from frames | GPU |
+| `3_world_model` | Train a world model and measure how far its dreams drift | GPU |
+| `4_finetune_on_dreams` | The fix: fine-tune the world model on its own dreams | GPU |
+| `5_rank_policies` | Play every policy inside the dream | GPU |
 
-```python
-!git clone https://github.com/<your-username>/robot-daydream.git
-%cd robot-daydream
-!pip install -q -r requirements.txt
-
-import os
-os.environ["MUJOCO_GL"] = "egl"   # fallback: "osmesa"
-```
-
-For a private repo, store a GitHub token in Kaggle Secrets and clone with it.
-
-Tips:
-- CPU sessions for the simulator, SAC and data recording; GPU only for training the reader and world model.
-- Write checkpoints to `/kaggle/working/` every 20 to 30 minutes and save important ones as a Kaggle dataset version.
+They tidy up the original step-by-step notebooks, which produced the published results.
+Anything that renders MuJoCo frames for the project runs on a local machine, because Kaggle's renderer draws slightly different pixels.
