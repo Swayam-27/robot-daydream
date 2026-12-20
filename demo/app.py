@@ -8,7 +8,7 @@ import gradio as gr
 import pandas as pd
 
 HERE = Path(__file__).parent
-REPO = "https://github.com/Swayam-27/robot-world-model"
+REPO = "https://github.com/Swayam-27/robot-daydream"
 SCORES = pd.read_csv(HERE / "scores.csv")
 STARTS = 10
 HELD_OUT = ("sac_400k", "sac_960k_n0.8")

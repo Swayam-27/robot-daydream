@@ -5,8 +5,8 @@ Notebooks stay thin: they install, clone the repo and call scripts. All logic li
 First cell of every notebook:
 
 ```python
-!git clone https://github.com/<your-username>/robot-world-model.git
-%cd robot-world-model
+!git clone https://github.com/<your-username>/robot-daydream.git
+%cd robot-daydream
 !pip install -q -r requirements.txt
 
 import os

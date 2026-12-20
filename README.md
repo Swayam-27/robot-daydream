@@ -128,8 +128,8 @@ Every decision, including the wrong ones, is in [`docs/DECISIONS.md`](docs/DECIS
 ## Run it
 
 ```bash
-git clone https://github.com/Swayam-27/robot-world-model.git
-cd robot-world-model
+git clone https://github.com/Swayam-27/robot-daydream.git
+cd robot-daydream
 pip install -r requirements.txt "mujoco==3.17.0" "gymnasium==1.4.0"
 python -m envs.check_env                                           # simulator and camera work
 python -m policies.train_sac --config configs/sac_pusher_1m.yaml   # train the policies

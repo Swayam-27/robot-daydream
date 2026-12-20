@@ -11,7 +11,7 @@ This folder is your project, set up so every Claude Code session starts with ful
    git add .
    git commit -m "step 0: project scaffold"
    ```
-3. Create an empty GitHub repo called `robot-world-model` and push to it.
+3. Create an empty GitHub repo called `robot-daydream` and push to it.
 4. Run `claude` inside the folder. Claude Code reads `CLAUDE.md` automatically every session.
 
 ## Every session
