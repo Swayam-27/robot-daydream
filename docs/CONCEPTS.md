@@ -1,6 +1,6 @@
 # Concepts, in plain words
 
-For revising before interviews, and for Claude Code to explain things at the right level.
+For revising before interviews.
 
 ## The project in one line
 

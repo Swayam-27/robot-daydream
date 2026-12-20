@@ -3,7 +3,7 @@
 Every step of the robot arm world model, in build order: the goal, exactly what to do, the idea behind it, how you know it's done, and what usually goes wrong. Track progress in `PROGRESS.md`.
 
 - Every step has five parts: **Goal**, **What you do**, **The idea**, **Done when**, **Watch out**.
-- Claude Code writes code, but don't move on until you can explain the current step's code line by line.
+- Don't move on until you can explain the current step's code line by line.
 - Commit at the end of every step with a clear message.
 
 ---
