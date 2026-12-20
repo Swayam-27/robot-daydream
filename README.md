@@ -123,17 +123,17 @@ The fix is rollout fine-tuning ([`models/finetune_rollout.py`](models/finetune_r
 
 ![One example of each failure type, reality above and dream below](results/headline_after_failures.png)
 
-Every decision, including the wrong ones, is in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+Every experiment, including the failed ones, is in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 
 ## Run it
 
 ```bash
 git clone https://github.com/Swayam-27/robot-daydream.git
 cd robot-daydream
-pip install -r requirements.txt "mujoco==3.17.0" "gymnasium==1.4.0"
+pip install -r requirements.txt
 python -m envs.check_env                                           # simulator and camera work
-python -m policies.train_sac --config configs/sac_pusher_1m.yaml   # train the policies
-python -m data.record --config configs/dataset.yaml                # record the dataset
+python -m policies.train_sac --config configs/policies/sac_pusher_1m.yaml   # train the policies
+python -m data.record --config configs/data/dataset.yaml                # record the dataset
 ```
 
 The GPU training ran on free Kaggle T4s: the notebooks in [`notebooks/`](notebooks) clone this repo and call the scripts. My datasets and weights are private, so you need to make your own with the commands above.
@@ -146,12 +146,17 @@ The GPU training ran on free Kaggle T4s: the notebooks in [`notebooks/`](noteboo
 | `models/` | State reader, world model, the fix |
 | `eval/` | Dream tests, the three rankings, before/after |
 | `demo/` | The Gradio demo |
+| `configs/` | One settings file per experiment |
+| `notebooks/` | The Kaggle GPU runs, in order |
+| `docs/` | What was tried and what it showed |
 | `results/` | The numbers and figures behind this page |
-
-Want the long version of the story? It's in [`docs/EXPLAIN.md`](docs/EXPLAIN.md).
 
 ## Standing on the shoulders of
 
 - [DIAMOND](https://github.com/eloialonso/diamond): the diffusion world model this builds on. Its U-Net blocks are used here (MIT, [`models/DIAMOND_LICENSE`](models/DIAMOND_LICENSE)).
 - GameNGen, Self Forcing and DAgger: ideas about drift and learning from your own mistakes.
 - 1X World Model and GigaWorld-1: world models that judge robot policies.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE).
