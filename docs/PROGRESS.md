@@ -82,7 +82,8 @@ Tick boxes as work is finished. Step details are in `docs/BUILD_GUIDE.md`.
 ## Step 9 · Fix one thing (Dec 22 to 28)
 - [x] One targeted fix chosen and logged in DECISIONS.md · fine-tune the 12 h model on its own 12-frame dreams (`models/finetune_rollout.py`); `notebooks/step9_rollout.ipynb`
   - **First try, lr 1e-4 (2026-12-19): not passed.** Lost cans 42 -> 13 of 100, fingertip error at 100 23.4 -> 21.0 cm, action swap 26.0 cm, but mid-push share 0.60 (needed above 0.65), and the arm melts under wild actions (random brain). Eval seeds not played (DECISIONS)
-  - **Second try, lr 1e-5 (2026-12-19):** only the learning rate changes, same pass criteria; Kaggle run of about 4.5 h
+  - **Second try, lr 1e-5 (2026-12-19):** only the learning rate changes, same pass criteria. **Result (2026-12-20): all numeric criteria pass.** Mid-push share 0.72 (needed above 0.65), lost cans 42 -> 12 of 100, action swap 22.8 cm, fingertip error at 100 23.4 -> 17.0 cm, can error 10.0 -> 6.5 cm (first model below frozen, 7.3). Wild actions still blur the arm (DECISIONS)
+  - **The "after" exam:** ranking C on the 50 eval seeds, once, ready in `notebooks/step9_ranking_c.ipynb`; not played yet
 - [ ] Steps 6 to 8 rerun; before/after table
 
 ## Step 10 · Ship (Dec 29 to Jan 4)

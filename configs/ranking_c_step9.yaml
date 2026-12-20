@@ -1,0 +1,13 @@
+# Step 9: ranking C once more, with the fine-tuned world model. Only the world model changes vs ranking_c.yaml.
+# Start frames are rendered on the laptop; the dreams run on the Kaggle GPU (notebooks/step9_ranking_c.ipynb), 50 per batch, saved per brain.
+world_model: world_model_v1_rollout_lr1e5   # fine-tuned on its own dreams (Step 9, second try); checked against the checkpoint's name
+checkpoint: outputs/world_model_v1_rollout_lr1e5/best.pt
+pool_config: configs/pool.yaml             # same 10 brains as rankings A and B
+reader: outputs/reader_v4/reader_best.pt   # same eyes as ranking B v4
+start_frames: outputs/ranking_c_kit/start_frames.npz   # 50 x 4 real frames, packed by data/ranking_c_kit.py
+denoising_steps: 3                         # as in every Step 6 test
+aug_level: 0.0
+score_last: 5                              # score = can-goal distance averaged over the last 5 dream frames (build guide)
+can_bright: 170                            # a pixel this bright in R, G and B is the can (as in dream_tracking)
+scores_dir: outputs/scores                 # only for ranking A; do NOT use --score here (it would overwrite the "before" dream_scores.csv), use eval/headline.py
+out_dir: outputs/ranking_c_step9                 # one npz per brain: dreamed frames, actions, reader estimates

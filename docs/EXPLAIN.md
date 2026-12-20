@@ -452,6 +452,8 @@ A driving student who only ever sat in a perfectly centred car panics when it dr
 
 **The verdict:** we wrote four pass marks before training. One was "a push started halfway must be stronger than before" (above 0.65 of the true push). It scored 0.60, so by our own rule the fix did not pass, even though the long dreams improved. Writing the pass marks first is what stops you from only counting the good news.
 
+**The second try:** the same practice with 10 times smaller steps (learning rate 1e-5). This one met every pass mark in numbers: the halfway push rose to 0.72, 12 cans lost, and the arm ends 17 cm from the truth instead of 23. Our reason for trying it was wrong, though: we thought big steps caused an early dip in single-step quality, and the dip came back anyway. A fix can work without your explanation being right, so test the explanation too.
+
 | Piece | Real term | Where |
 | --- | --- | --- |
 | Practising on your own mistakes | Exposure bias, rollout fine-tuning | `own_examples` in `models/finetune_rollout.py` |

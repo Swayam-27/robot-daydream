@@ -25,4 +25,5 @@ Small result files copied from `outputs/` (which is gitignored) so the numbers b
 | `headline.csv/.png`, `headline_correlations.csv`, `headline_per_seed.csv` | `eval/headline.py` | **Step 8**: A, B and C with the same start and score; Spearman A-C 0.58 (95% 0.20 to 0.75), A-B 0.99, B-C 0.55 |
 | `headline_failures.csv/.png` | `eval/headline.py` | Failure types over the 500 dreams, and one example of each (real above, dream below) |
 | `step9_rollout_eval_log.csv` | `models/finetune_rollout.py` | **Step 9, first try** (lr 1e-4): scores of 15-frame validation dreams every 1,000 steps |
-| `dream_compare.png` | `eval/compare_dreams.py` | Drift of all 8 world-model settings on the same 100 validation episodes |
+| `step9_rollout_lr1e5_eval_log.csv` | `models/finetune_rollout.py` | **Step 9, second try** (lr 1e-5): the same scores |
+| `dream_compare.png` | `eval/compare_dreams.py` | Drift of all 9 world-model settings on the same 100 validation episodes |
