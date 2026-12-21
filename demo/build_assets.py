@@ -1,9 +1,8 @@
 """Make the demo's videos and score table from the stored episodes (laptop; nothing is simulated or dreamed here).
 
 Run:  .venv-demo/Scripts/python -m demo.build_assets
-One video per (policy, start): real simulator | dream before the fix | dream after it, all with the same policy, start and
-reader. Real frames were stored for the first 10 eval seeds only, so the demo offers those 10 starts, not hand-picked ones.
-Writes demo/videos/{policy}_{start}.mp4, demo/scores.csv and demo/before_after.png.
+One video per (policy, start): real simulator | dream, with the same policy, start and state reader. Real frames were stored for the first 10 eval seeds only, so the demo offers those 10 starts, not hand-picked ones.
+Writes demo/videos/{policy}_{start}.mp4, demo/scores.csv and demo/ranking.png.
 """
 import shutil
 from pathlib import Path
@@ -13,9 +12,8 @@ import numpy as np
 import pandas as pd
 from PIL import Image, ImageDraw, ImageFont
 
-OUT, STARTS, SIZE, GAP, BAR, FPS = Path("demo"), 10, 256, 8, 32, 12
-PANELS = {"Real simulator": ("outputs/headline_after", "frames_b"), "Dream before the fix": ("outputs/ranking_c", "frames"),
-          "Dream after the fix": ("outputs/ranking_c_finetuned", "frames")}
+OUT, STARTS, SIZE, GAP, BAR, FPS = Path("demo"), 10, 320, 8, 32, 12
+PANELS = {"Real simulator": ("outputs/headline_after", "frames_b"), "Dream": ("outputs/ranking_c_finetuned", "frames")}
 
 
 def title_bar(width: int) -> np.ndarray:
@@ -28,14 +26,12 @@ def title_bar(width: int) -> np.ndarray:
 
 def main() -> None:
     (OUT / "videos").mkdir(exist_ok=True)
-    after, before = (pd.read_csv(f"outputs/{d}/per_seed.csv") for d in ("headline_after", "headline_before"))
-    assert (after[["name", "seed"]] == before[["name", "seed"]]).all().all()
-    scores = after.rename(columns={"C_cm": "dream_after_cm", "B_cm": "real_cm", "A_cm": "real_true_state_cm"}).drop(columns="type")
-    scores["dream_before_cm"] = before["C_cm"]
+    scores = pd.read_csv("outputs/headline_after/per_seed.csv").drop(columns="type")
+    scores = scores.rename(columns={"C_cm": "dream_cm", "B_cm": "real_cm", "A_cm": "real_true_state_cm"})
     scores.round(2).to_csv(OUT / "scores.csv", index=False)
-    shutil.copy("results/before_after.png", OUT / "before_after.png")
+    shutil.copy("outputs/headline_after/headline.png", OUT / "ranking.png")
 
-    width = 3 * SIZE + 2 * GAP; bar, zoom = title_bar(width), np.ones((1, SIZE // 64, SIZE // 64, 1), np.uint8)
+    width = len(PANELS) * SIZE + (len(PANELS) - 1) * GAP; bar, zoom = title_bar(width), np.ones((1, SIZE // 64, SIZE // 64, 1), np.uint8)
     for name in scores["name"].unique():
         files = [(np.load(f"{folder}/{name}.npz"), key) for folder, key in PANELS.values()]
         assert all(np.array_equal(f["seeds"], files[0][0]["seeds"]) for f, _ in files), "the panels must share their starts"
