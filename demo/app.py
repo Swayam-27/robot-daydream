@@ -28,6 +28,9 @@ def label(name: str) -> str:
     return f"{RANKS.loc[name, 'real_true_state_cm']}. {what}" + (" (never in training data)" if name in HELD_OUT else "")
 
 
+# Browsers only start a video before the first click if it is muted
+PLAY = "() => setTimeout(() => document.querySelectorAll('video').forEach(v => { v.muted = true; v.play(); }), 800)"
+
 CHOICES = [(label(n), n) for n in RANKS.index]
 
 
@@ -63,7 +66,7 @@ A neural network learned to imagine a robot arm from video frames and motor comm
                     "In the real view the policy also sees through that network, so it does a bit worse than in the Ranking tab, where it knows the exact state.")
         for box in (policy, start):
             box.change(show, [policy, start], [video, numbers], show_progress="hidden")
-        demo.load(show, [policy, start], [video, numbers], show_progress="hidden")        # on page load, so the first video plays too
+        demo.load(show, [policy, start], [video, numbers], show_progress="hidden").then(None, js=PLAY)
     with gr.Tab("Ranking"):
         gr.Image(str(HERE / "ranking.png"), show_label=False, interactive=False)
         gr.Markdown("Each dot is one policy; on the dashed line, the dream would give exactly the real score. Averages over 50 start positions that were never used in training. Lower scores are better.")
