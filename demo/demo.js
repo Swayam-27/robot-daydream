@@ -21,6 +21,7 @@ function load(autoplay = true) {
   video.src = `videos/${policy.id}_${start + 1}.mp4`;
   if (autoplay) playVideo();
   showFrame(0);
+  $("phase").textContent = "Loading…";
   drawRuler();
   document.querySelectorAll("#slope .row").forEach((r) => r.classList.toggle("on", r.dataset.id === policy.id));
   const on = document.querySelector("#slope .row.on");
@@ -34,6 +35,7 @@ function pauseVideo() { wanted = false; video.pause(); }
 play.onclick = video.onclick = () => { video.paused ? playVideo() : pauseVideo(); };
 // Browsers stop silent videos in hidden tabs; carry on when the visitor comes back
 document.addEventListener("visibilitychange", () => { if (!document.hidden && wanted) playVideo(); });
+video.onloadeddata = () => showFrame(0);
 video.onplay = () => { play.textContent = "Pause"; };
 video.onpause = () => { play.textContent = "Play"; };
 let dragging = false, resume = false;

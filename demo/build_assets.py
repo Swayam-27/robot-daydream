@@ -48,7 +48,8 @@ def main() -> None:
         for s in range(STARTS):
             gap = np.zeros((real.shape[1], SIZE, GAP, 3), np.uint8)
             video = np.concatenate([np.kron(real[s], zoom), gap, np.kron(dream[s], zoom)], axis=2)
-            imageio.mimwrite(OUT / "videos" / f"{name}_{s + 1}.mp4", video, fps=FPS, quality=8, macro_block_size=8)
+            imageio.mimwrite(OUT / "videos" / f"{name}_{s + 1}.mp4", video, fps=FPS, quality=8, macro_block_size=8,
+                             output_params=["-movflags", "+faststart"])      # index first, so a browser needs one request
         print(f"{name}: {STARTS} videos", flush=True)
     files = list((OUT / "videos").glob("*.mp4"))
     print(f"{len(files)} videos, {sum(p.stat().st_size for p in files) / 1e6:.1f} MB, {video.shape[2]}x{video.shape[1]}, {len(video)} frames")
