@@ -6,6 +6,8 @@ Then I let 10 robot "brains" loose inside the daydream, to see if it could tell 
 
 On the left is the real thing. On the right, **nothing is real**. The network saw the first 4 pictures, and then drew every other frame from its own imagination.
 
+**[Play with the demo](https://huggingface.co/spaces/Swayam-27/robot-daydream)**: pick a robot brain and a starting point, and watch reality next to the daydream.
+
 ## Okay, but why would anyone want that?
 
 Say you build robots, and you have 10 versions of the software that controls them. Which one is best?
@@ -145,7 +147,7 @@ The GPU training ran on free Kaggle T4s: the notebooks in [`notebooks/`](noteboo
 | `data/` | Episode recording |
 | `models/` | State reader, world model, the fix |
 | `eval/` | Dream tests, the three rankings, before/after |
-| `demo/` | The Gradio demo |
+| `demo/` | The demo web page: plain HTML, CSS and JavaScript |
 | `configs/` | One settings file per experiment |
 | `notebooks/` | The Kaggle GPU runs, in order |
 | `docs/` | What was tried and what it showed |

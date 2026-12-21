@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Daydream</title>
+<meta name="description" content="A neural network that imagines a robot arm, and uses that imagination to rank robot policies.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23e5483a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap">
+  <h1>Robot Daydream</h1>
+  <p class="lead">On the left, a robot arm in a physics simulator. On the right, <span class="dream-word">a neural network imagining it</span>.</p>
+</header>
+
+<main class="wrap">
+  <section class="player" aria-label="Watch the arm">
+    <div class="screen">
+      <div class="stage">
+        <div class="names" aria-hidden="true"><span>Real</span><span class="dream-word">Dream</span></div>
+        <video id="video" muted loop playsinline preload="auto" aria-label="Real simulator on the left, dream on the right"></video>
+      </div>
+      <div class="transport">
+        <button id="play" type="button">Play</button>
+        <input id="frame" type="range" min="0" max="100" value="0" aria-label="Frame">
+        <output id="phase" for="frame"></output>
+      </div>
+      <div class="ruler" id="ruler" role="img"></div>
+      <p class="outcome" id="outcome" aria-live="polite"></p>
+    </div>
+
+    <div class="controls">
+      <fieldset>
+        <legend>Who is controlling the arm?</legend>
+        <div id="policies" class="policies"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Where does the can start?</legend>
+        <div id="starts" class="starts"></div>
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="ranking" aria-labelledby="ranking-title">
+    <div class="copy">
+      <h2 id="ranking-title">Can the dream tell which policy is best?</h2>
+      <p>Mostly, yes. Each line is one policy, ranked by how close it gets the can to the goal over 50 starts. A flat line means the dream agreed with reality.</p>
+      <p class="score"><b id="rho"></b> <span>Spearman rank correlation, where 1 is the same order.<br><span id="range"></span></span></p>
+      <p>Policy 9 is the big miss. In reality it mostly taps the can, but the dream often carries the can towards the goal.</p>
+    </div>
+    <div class="chart">
+      <svg id="slope" viewBox="0 0 560 500" role="group" aria-label="Rank of every policy in the real simulator and in the dream"></svg>
+      <div id="tip" class="tip" hidden></div>
+      <details>
+        <summary>Show the numbers</summary>
+        <table>
+          <thead><tr><th scope="col">Policy</th><th scope="col">Real rank</th><th scope="col">Dream rank</th><th scope="col">Real distance</th><th scope="col">Dream distance</th></tr></thead>
+          <tbody id="table"></tbody>
+        </table>
+      </details>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>How the dream works</h2>
+    <div class="how-grid">
+      <p>The network sees 4 real frames. From then on it draws every next frame itself, from its own last 4 pictures and the arm's motor commands.</p>
+      <p>A second network looks at each dreamed picture and works out where the arm and the can are. The policy uses that to choose its next move.</p>
+      <p>That move goes back into the dream, which draws what happens next. After 100 frames, the distance between can and goal is the score.</p>
+    </div>
+    <p class="fine">This is one task in a simulator, with 10 policies. The videos are stored recordings of the model's output; nothing is computed live. In the videos both arms see through the second network; the real ranks come from runs where the policy gets the exact positions. Wild motion still blurs the arm: pick the random policy to see it.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <a href="https://github.com/Swayam-27/robot-daydream">Read the full story and the code on GitHub</a>
+  <span>Built by Swayam Prajapati</span>
+</footer>
+
+<script src="data.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

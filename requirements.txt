@@ -6,8 +6,7 @@ numpy
 scipy
 pandas
 matplotlib
-imageio
+imageio[ffmpeg]
 pyyaml
 lpips
 wandb
-gradio

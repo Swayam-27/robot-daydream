@@ -3,9 +3,8 @@ title: Robot Daydream
 emoji: 🦾
 colorFrom: gray
 colorTo: red
-sdk: gradio
-sdk_version: 6.34.0
-app_file: app.py
+sdk: static
+app_file: index.html
 pinned: false
 license: mit
 ---
