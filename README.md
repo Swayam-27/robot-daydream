@@ -22,9 +22,10 @@ A 7-joint arm in MuJoCo (Pusher-v5) must push a white can onto a red goal. **Sco
 
 ## How it works
 
-```mermaid
-flowchart LR
-    F[Dream frames] --> R[State reader] --> P[Policy] -->|action| W[World model] -->|next frame| F
+```
+  ┌─► dream frame ──► state reader ──► policy ──► world model ─┐
+  │                    (23 numbers)    (action)                │
+  └──────────────────────────── next frame ────────────────────┘
 ```
 
 - **World model:** a DIAMOND-style diffusion U-Net (EDM, 4.5M parameters). From the last 4 frames (64x64 RGB) and 4 actions, it draws the next frame in 3 denoising steps.
