@@ -2,6 +2,8 @@
 
 A diffusion world model that learns a robot arm from camera frames alone, then ranks 10 robot policies without the simulator. Its ranking matches reality with a Spearman correlation of **0.87** (95% range 0.72 to 0.92), up from 0.58 before one targeted fix.
 
+In plain words: both the real simulator and the dream rank the same 10 robot policies by how close they push the can to the goal. Spearman correlation measures how well the two rankings agree: 1 means the same order, 0 means no connection.
+
 **[Try the demo](https://huggingface.co/spaces/Swayam-27/robot-daydream)** · [How it works](#how-it-works) · [The fix](#the-fix) · [What flopped](#what-flopped) · [Limits](#limits)
 
 ![Left: the real simulator. Right: the world model's dream](results/real_vs_dream_sac_960k.gif)
@@ -12,7 +14,7 @@ Left: the physics simulator. Right: nothing is real. The model saw the first 4 f
 
 You have 10 versions of a robot's software. Which one is best? Testing each on a real robot is slow, and robots break. Writing a perfect simulator is slow too.
 
-The best option is a **world model**: a network that watches the robot until it can predict what the camera sees next. Then you test every version inside its imagination. 1X does this for humanoid robots. This is a small version on free Kaggle GPUs.
+A newer option is a **world model**: a network that watches the robot until it can predict what the camera sees next. Then you test every version inside its imagination. 1X does this for humanoid robots. This is a small version on free Kaggle GPUs.
 
 ## The task
 
